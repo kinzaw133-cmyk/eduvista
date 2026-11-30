@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="28" fill="#FFFFFF" />
+  <rect x="2" y="2" width="116" height="116" rx="26" stroke="#E2E8F0" stroke-width="2" />
+  <!-- Top 4-point star -->
+  <path d="M60 10L63.2 17.8L71 21L63.2 24.2L60 32L56.8 24.2L49 21L56.8 17.8L60 10Z" fill="#F59E0B" />
+  <!-- Graduation cap -->
+  <path d="M29 39L60 28L91 39L60 50L29 39Z" fill="#0B1F44" />
+  <path d="M41 44V54C41 58.5 49.5 62 60 62C70.5 62 79 58.5 79 54V44L60 51L41 44Z" fill="#0B1F44" />
+  <!-- Tassel -->
+  <path d="M84 41.5V57" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+  <circle cx="84" cy="59.5" r="2.8" fill="#F59E0B" />
+  <!-- Student head & raised arms -->
+  <circle cx="60" cy="56" r="5.5" fill="#0B1F44" />
+  <path d="M44 58C50 64 56 71 60 80C64 71 70 64 76 58C71 68 65 77 60 90C55 77 49 68 44 58Z" fill="#0B1F44" />
+  <!-- Gold upper book wings -->
+  <path d="M19 64C34 61 48 69 57 86C44 74 31 71 19 73V64Z" fill="#F59E0B" />
+  <path d="M101 64C86 61 72 69 63 86C76 74 89 71 101 73V64Z" fill="#F59E0B" />
+  <!-- Blue & Navy lower book wings -->
+  <path d="M14 78C31 74 47 82 59 102C44 89 29 86 15 88L14 78Z" fill="#2563EB" />
+  <path d="M106 78C89 74 73 82 61 102C76 89 91 86 105 88L106 78Z" fill="#2563EB" />
+  <path d="M22 92C36 90 48 96 60 108C72 96 84 90 98 92C84 97 71 102 60 110C49 102 36 97 22 92Z" fill="#0B1F44" />
+</svg>

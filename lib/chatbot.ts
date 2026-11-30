@@ -1,0 +1,199 @@
+export interface ChatbotSuggestion {
+  label: string;
+  prompt: string;
+}
+
+const ROLE_SUGGESTIONS: Record<string, ChatbotSuggestion[]> = {
+  student: [
+    { label: "Fee status", prompt: "What is my fee status?" },
+    { label: "Attendance %", prompt: "What is my attendance?" },
+    { label: "Zoom link", prompt: "What is my class Zoom link?" },
+    { label: "Assignments", prompt: "Show my upcoming assignments" },
+    { label: "Results", prompt: "Show my exam results" },
+  ],
+  parent: [
+    { label: "Child fee balance", prompt: "What is the fee status?" },
+    { label: "Attendance", prompt: "Show attendance summary" },
+    { label: "Zoom link", prompt: "Share the online class Zoom link" },
+    { label: "Timetable", prompt: "What is the class timetable?" },
+    { label: "Results", prompt: "Show latest subject marks" },
+  ],
+  teacher: [
+    { label: "My classes", prompt: "How many classes and students do we have?" },
+    { label: "Assignments", prompt: "List active assignments" },
+    { label: "Timetable", prompt: "Show weekly timetable" },
+    { label: "Attendance", prompt: "Give attendance overview" },
+  ],
+  admin: [
+    { label: "Fee summary", prompt: "Give me the school fee collection summary" },
+    { label: "Faculty count", prompt: "List teachers and departments" },
+    { label: "Attendance rate", prompt: "What is the overall attendance rate?" },
+    { label: "Classes", prompt: "List all active classes" },
+  ],
+};
+
+export function getChatbotSuggestions(role: string): ChatbotSuggestion[] {
+  return ROLE_SUGGESTIONS[role] ?? ROLE_SUGGESTIONS.student;
+}
+
+function hasAny(text: string, words: string[]): boolean {
+  return words.some((w) => new RegExp(`\\b${w}(?:s|es)?\\b`, "i").test(text));
+}
+
+/** Generates an instant, role- and data-aware answer using live Supabase/preview tables. */
+export async function generateChatbotReply({
+  query,
+  userId,
+  userName,
+  role,
+  supabaseClient,
+}: {
+  query: string;
+  userId: string;
+  userName: string;
+  role: string;
+  supabaseClient: any;
+}): Promise<string> {
+  const q = query.trim().toLowerCase();
+  const isStudentLike = role === "student" || role === "parent";
+
+  if (hasAny(q, ["hello", "hi", "hey", "salam", "assalam"])) {
+    return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, or timetables.`;
+  }
+
+  if (hasAny(q, ["sign out", "logout", "switch role", "password"])) {
+    return "You can sign out using the Sign out button at the bottom of the sidebar, which returns you to the login page. Every role requires a 6+ character password.";
+  }
+
+  // Student / Parent data-aware queries
+  if (isStudentLike) {
+    const { data: me } = await supabaseClient
+      .from("students")
+      .select("*, classes(name,zoom_link)")
+      .eq("profile_id", userId)
+      .maybeSingle();
+
+    if (!me) {
+      return "Your account is not linked to a student profile yet. Please contact the Principal in Queries Chat so they can link your record.";
+    }
+
+    if (hasAny(q, ["fee", "fees", "paid", "pending", "balance", "challan", "installment", "paise"])) {
+      const total = Number(me.fee_total ?? 0);
+      const paid = Number(me.fee_paid ?? 0);
+      const due = Math.max(total - paid, 0);
+      return due === 0
+        ? `${me.full_name} (${me.classes?.name ?? "Class"}) has cleared all fees: Rs. ${paid.toLocaleString()} / Rs. ${total.toLocaleString()} paid.`
+        : `${me.full_name} (${me.classes?.name ?? "Class"}) has paid Rs. ${paid.toLocaleString()} out of Rs. ${total.toLocaleString()}. Remaining balance: Rs. ${due.toLocaleString()}.`;
+    }
+
+    if (hasAny(q, ["attendance", "present", "absent", "late", "hazri"])) {
+      const { data: att } = await supabaseClient
+        .from("attendance")
+        .select("status,date")
+        .eq("student_id", me.id)
+        .order("date", { ascending: false });
+      const rows = att ?? [];
+      const present = rows.filter((a: any) => a.status === "present").length;
+      const pct = rows.length ? Math.round((present / rows.length) * 100) : 0;
+      const latest = rows[0] ? ` Latest entry (${rows[0].date}): ${rows[0].status}.` : "";
+      return `${me.full_name}'s attendance is ${pct}% (${present} present out of ${rows.length} recorded days).${latest}`;
+    }
+
+    if (hasAny(q, ["zoom", "online", "meeting", "join"])) {
+      return me.classes?.zoom_link
+        ? `Here is the Zoom classroom link for ${me.classes.name}: ${me.classes.zoom_link} (you can also click "Join Zoom" on your dashboard).`
+        : `No Zoom link has been set for ${me.classes?.name ?? "your class"} yet. Ask your teacher or Principal for an update.`;
+    }
+
+    if (hasAny(q, ["assignment", "homework", "task", "worksheet", "due"])) {
+      const { data: asg } = await supabaseClient
+        .from("assignments")
+        .select("title,due_date")
+        .eq("class_id", me.class_id)
+        .order("due_date");
+      const list = (asg ?? []).map((a: any) => `${a.title} (due ${a.due_date ?? "TBD"})`);
+      return list.length
+        ? `${me.classes?.name ?? "Your class"} has ${list.length} assignments: ${list.join("; ")}.`
+        : "There are no pending assignments for your class right now.";
+    }
+
+    if (hasAny(q, ["result", "marks", "grade", "score", "exam"])) {
+      const { data: res } = await supabaseClient.from("results").select("subject,marks,total").eq("student_id", me.id);
+      const list = (res ?? []).map((r: any) => `${r.subject}: ${r.marks}/${r.total}`);
+      return list.length
+        ? `${me.full_name}'s latest marks — ${list.join(", ")}.`
+        : "No exam results have been published for your profile yet.";
+    }
+
+    if (hasAny(q, ["timetable", "schedule", "time", "subject", "class"])) {
+      const { data: tt } = await supabaseClient
+        .from("timetable")
+        .select("subject,day,start_time,teachers(full_name)")
+        .eq("class_id", me.class_id)
+        .order("day");
+      const slots = (tt ?? []).map(
+        (slot: any) => `${slot.day} ${slot.start_time}: ${slot.subject} (${slot.teachers?.full_name ?? "Faculty"})`
+      );
+      return slots.length
+        ? `Weekly timetable for ${me.classes?.name ?? "your class"}: ${slots.join(" | ")}.`
+        : `You are enrolled in ${me.classes?.name ?? "EduVista"}. No timetable slots are listed yet.`;
+    }
+  }
+
+  // Staff (Admin / Teacher) data-aware queries
+  if (hasAny(q, ["fee", "fees", "revenue", "paid", "pending", "collection", "balance"])) {
+    const { data: st } = await supabaseClient.from("students").select("full_name,fee_total,fee_paid");
+    const rows = st ?? [];
+    const total = rows.reduce((sum: number, s: any) => sum + Number(s.fee_total ?? 0), 0);
+    const paid = rows.reduce((sum: number, s: any) => sum + Number(s.fee_paid ?? 0), 0);
+    const pending = Math.max(total - paid, 0);
+    const pct = total > 0 ? Math.round((paid / total) * 100) : 0;
+    return `School Fee Summary: Rs. ${paid.toLocaleString()} collected out of Rs. ${total.toLocaleString()} (${pct}%). Pending balance: Rs. ${pending.toLocaleString()} across ${rows.length} students.`;
+  }
+
+  if (hasAny(q, ["teacher", "faculty", "staff", "department", "ustad"])) {
+    const { data: teachers } = await supabaseClient.from("teachers").select("full_name,department").order("full_name");
+    const rows = teachers ?? [];
+    const preview = rows.slice(0, 5).map((t: any) => `${t.full_name} (${t.department ?? "General"})`).join(", ");
+    return rows.length
+      ? `There are ${rows.length} faculty members active: ${preview}${rows.length > 5 ? `, and ${rows.length - 5} more` : ""}.`
+      : "No teachers have been added yet.";
+  }
+
+  if (hasAny(q, ["attendance", "present", "absent", "late", "hazri"])) {
+    const { data: att } = await supabaseClient.from("attendance").select("status");
+    const rows = att ?? [];
+    const present = rows.filter((a: any) => a.status === "present").length;
+    const pct = rows.length ? Math.round((present / rows.length) * 100) : 0;
+    return `Campus Attendance Rate: ${pct}% (${present} present out of ${rows.length} recorded attendance entries).`;
+  }
+
+  if (hasAny(q, ["assignment", "homework", "task"])) {
+    const { data: asg } = await supabaseClient.from("assignments").select("title,due_date,classes(name)").order("due_date");
+    const rows = asg ?? [];
+    const preview = rows.slice(0, 4).map((a: any) => `${a.title} [${a.classes?.name ?? "Class"}, due ${a.due_date ?? "TBD"}]`).join("; ");
+    return rows.length
+      ? `There are ${rows.length} active assignments. Upcoming: ${preview}.`
+      : "No assignments are currently scheduled.";
+  }
+
+  if (hasAny(q, ["timetable", "schedule", "time"])) {
+    const { data: tt } = await supabaseClient.from("timetable").select("subject,day,start_time,classes(name)").order("day");
+    const rows = tt ?? [];
+    const preview = rows.slice(0, 4).map((t: any) => `${t.day} ${t.start_time} ${t.classes?.name ?? ""} ${t.subject}`).join(" | ");
+    return rows.length
+      ? `There are ${rows.length} scheduled weekly periods. Sample: ${preview}.`
+      : "No timetable entries have been scheduled yet.";
+  }
+
+  if (hasAny(q, ["class", "classes", "student", "students", "zoom", "enroll"])) {
+    const [{ data: cls }, { data: st }] = await Promise.all([
+      supabaseClient.from("classes").select("name").order("name"),
+      supabaseClient.from("students").select("id"),
+    ]);
+    const classNames = (cls ?? []).map((c: any) => c.name).join(", ");
+    return `EduVista currently has ${(cls ?? []).length} classes (${classNames || "none"}) and ${(st ?? []).length} enrolled students. You can manage Zoom links under Classes & Zoom.`;
+  }
+
+  return `Thanks for asking, ${userName}! I can look up live fees, attendance, Zoom links, assignments, exam results, teachers, classes, or timetables. You can also submit a thread in Queries Chat for direct Principal/Teacher follow-up.`;
+}

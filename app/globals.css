@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-ink antialiased selection:bg-brand/20 selection:text-navy;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.inp {
+  @apply w-full rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition-all duration-200 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_12px_32px_rgba(37,99,235,0.28)] active:translate-y-0;
+}
+
+.btn-lime {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+}
+
+.card {
+  @apply rounded-3xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_30px_rgba(11,31,68,0.05)] transition-all duration-300;
+}
+
+.bento-card {
+  @apply rounded-3xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_30px_rgba(11,31,68,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-200/90 hover:shadow-[0_14px_38px_rgba(11,31,68,0.09)];
+}

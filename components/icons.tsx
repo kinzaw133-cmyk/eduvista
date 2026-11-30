@@ -1,0 +1,28 @@
+"use client";
+
+export {
+  LuArrowUpRight as ArrowUpRightIcon,
+  LuBookOpen as BookOpenIcon,
+  LuBot as BotIcon,
+  LuCalendarCheck as CalendarCheckIcon,
+  LuCheck as CheckIcon,
+  LuChevronLeft as ChevronLeftIcon,
+  LuChevronRight as ChevronRightIcon,
+  LuCircleCheck as CircleCheckIcon,
+  LuClipboardList as ClipboardListIcon,
+  LuClock as ClockIcon,
+  LuGraduationCap as GraduationCapIcon,
+  LuLayoutDashboard as LayoutDashboardIcon,
+  LuLogOut as LogOutIcon,
+  LuMaximize2 as MaximizeIcon,
+  LuMessageSquare as MessageSquareIcon,
+  LuPlus as PlusIcon,
+  LuSend as SendIcon,
+  LuShieldCheck as ShieldCheckIcon,
+  LuSparkles as SparklesIcon,
+  LuTrash2 as TrashIcon,
+  LuUsers as UsersIcon,
+  LuVideo as VideoIcon,
+  LuWallet as WalletIcon,
+  LuX as CloseIcon,
+} from "react-icons/lu";
