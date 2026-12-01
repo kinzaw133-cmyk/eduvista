@@ -1,3 +1,5 @@
+import { isSupabaseConfigured } from "./supabase/config";
+
 export type QueryStatus = "open" | "resolved";
 
 export interface QueryMessage {
@@ -171,98 +173,250 @@ function nowLabel(): string {
   return new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
 
+function formatIsoTimestamp(iso?: string | null): string {
+  if (!iso) return `Today, ${nowLabel()}`;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
 function canAccessThread(thread: QueryThread, userId: string, role: string): boolean {
   if (role === "admin" || role === "teacher" || role === "bot") return true;
   return thread.authorId === userId;
 }
 
-export function listQueriesForUser(userId: string, role: string): QueryThread[] {
-  return getQueriesStore()
-    .filter((t) => canAccessThread(t, userId, role))
-    .map((t) => ({ ...t, messages: [...t.messages] }));
+function mapSupabaseThread(row: any): QueryThread {
+  const rawMessages = Array.isArray(row.query_messages) ? [...row.query_messages] : [];
+  rawMessages.sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
+
+  return {
+    id: String(row.id),
+    subject: String(row.subject ?? ""),
+    category: String(row.category ?? "General"),
+    status: row.status === "resolved" ? "resolved" : "open",
+    authorId: String(row.author_id ?? ""),
+    authorName: String(row.author_name || "EduVista User"),
+    authorRole: String(row.author_role || "student"),
+    updatedAt: formatIsoTimestamp(row.updated_at),
+    messages: rawMessages.map((m) => ({
+      id: String(m.id),
+      senderId: String(m.sender_id ?? "eduvista-bot"),
+      senderName: String(m.sender_name ?? "EduVista User"),
+      senderRole: String(m.sender_role ?? "student"),
+      text: String(m.body ?? ""),
+      createdAt: formatIsoTimestamp(m.created_at),
+    })),
+  };
 }
 
-export function createQueryThread(input: {
+const THREAD_SELECT =
+  "id, subject, category, status, author_id, author_name, author_role, updated_at, query_messages(id, sender_id, sender_name, sender_role, body, created_at)";
+
+export async function listQueriesForUser(
+  supabaseClient: any,
+  userId: string,
+  role: string
+): Promise<QueryThread[]> {
+  if (!isSupabaseConfigured()) {
+    return getQueriesStore()
+      .filter((t) => canAccessThread(t, userId, role))
+      .map((t) => ({ ...t, messages: [...t.messages] }));
+  }
+
+  const { data, error } = await supabaseClient
+    .from("queries")
+    .select(THREAD_SELECT)
+    .order("updated_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapSupabaseThread);
+}
+
+export async function getQueryForUserById(
+  supabaseClient: any,
+  threadId: string,
+  userId: string,
+  role: string
+): Promise<QueryThread | null> {
+  if (!isSupabaseConfigured()) {
+    const found = getQueriesStore().find((t) => t.id === threadId && canAccessThread(t, userId, role));
+    return found ? { ...found, messages: [...found.messages] } : null;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("queries")
+    .select(THREAD_SELECT)
+    .eq("id", threadId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data ? mapSupabaseThread(data) : null;
+}
+
+export async function createQueryThread(input: {
+  supabaseClient: any;
   userId: string;
   userName: string;
   role: string;
   subject: string;
   category: string;
   message: string;
-}): QueryThread {
-  const time = `Today, ${nowLabel()}`;
-  const thread: QueryThread = {
-    id: `q-${crypto.randomUUID().slice(0, 8)}`,
-    subject: input.subject.trim(),
-    category: input.category.trim() || "General",
-    status: "open",
-    authorId: input.userId,
-    authorName: input.userName,
-    authorRole: input.role,
-    updatedAt: time,
-    messages: [
-      {
-        id: `m-${crypto.randomUUID().slice(0, 8)}`,
-        senderId: input.userId,
-        senderName: input.userName,
-        senderRole: input.role,
-        text: input.message.trim(),
-        createdAt: time,
-      },
-    ],
-  };
-  getQueriesStore().unshift(thread);
+}): Promise<QueryThread> {
+  if (!isSupabaseConfigured()) {
+    const time = `Today, ${nowLabel()}`;
+    const thread: QueryThread = {
+      id: `q-${crypto.randomUUID().slice(0, 8)}`,
+      subject: input.subject.trim(),
+      category: input.category.trim() || "General",
+      status: "open",
+      authorId: input.userId,
+      authorName: input.userName,
+      authorRole: input.role,
+      updatedAt: time,
+      messages: [
+        {
+          id: `m-${crypto.randomUUID().slice(0, 8)}`,
+          senderId: input.userId,
+          senderName: input.userName,
+          senderRole: input.role,
+          text: input.message.trim(),
+          createdAt: time,
+        },
+      ],
+    };
+    getQueriesStore().unshift(thread);
+    return thread;
+  }
+
+  const { data: created, error: qErr } = await input.supabaseClient
+    .from("queries")
+    .insert({
+      subject: input.subject.trim(),
+      category: input.category.trim() || "General",
+      status: "open",
+      author_id: input.userId,
+      author_name: input.userName,
+      author_role: input.role,
+    })
+    .select("id")
+    .single();
+
+  if (qErr || !created) throw new Error(qErr?.message ?? "Failed to create query.");
+
+  const { error: mErr } = await input.supabaseClient.from("query_messages").insert({
+    thread_id: created.id,
+    sender_id: input.userId,
+    sender_name: input.userName,
+    sender_role: input.role,
+    body: input.message.trim(),
+  });
+
+  if (mErr) throw new Error(mErr.message);
+
+  const thread = await getQueryForUserById(input.supabaseClient, created.id, input.userId, input.role);
+  if (!thread) throw new Error("Created query could not be loaded.");
   return thread;
 }
 
-export function replyToQueryThread(input: {
+export async function replyToQueryThread(input: {
+  supabaseClient: any;
   threadId: string;
   userId: string;
   userName: string;
   role: string;
   text: string;
-}): QueryThread | null {
-  const store = getQueriesStore();
-  const thread = store.find((t) => t.id === input.threadId);
-  if (!thread || !canAccessThread(thread, input.userId, input.role)) return null;
+}): Promise<QueryThread | null> {
+  if (!isSupabaseConfigured()) {
+    const store = getQueriesStore();
+    const thread = store.find((t) => t.id === input.threadId);
+    if (!thread || !canAccessThread(thread, input.userId, input.role)) return null;
 
-  const time = `Today, ${nowLabel()}`;
-  thread.messages.push({
-    id: `m-${crypto.randomUUID().slice(0, 8)}`,
-    senderId: input.userId,
-    senderName: input.userName,
-    senderRole: input.role,
-    text: input.text.trim(),
-    createdAt: time,
+    const time = `Today, ${nowLabel()}`;
+    thread.messages.push({
+      id: `m-${crypto.randomUUID().slice(0, 8)}`,
+      senderId: input.userId,
+      senderName: input.userName,
+      senderRole: input.role,
+      text: input.text.trim(),
+      createdAt: time,
+    });
+    thread.updatedAt = time;
+    return thread;
+  }
+
+  const isBot = input.role === "bot";
+  const { error: mErr } = await input.supabaseClient.from("query_messages").insert({
+    thread_id: input.threadId,
+    sender_id: isBot ? null : input.userId,
+    sender_name: input.userName,
+    sender_role: input.role,
+    body: input.text.trim(),
   });
-  thread.updatedAt = time;
-  return thread;
+
+  if (mErr) {
+    if (mErr.code === "42501" || mErr.code === "23503") return null;
+    throw new Error(mErr.message);
+  }
+
+  await input.supabaseClient
+    .from("queries")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", input.threadId);
+
+  return getQueryForUserById(input.supabaseClient, input.threadId, input.userId, input.role);
 }
 
-export function updateQueryStatus(input: {
+export async function updateQueryStatus(input: {
+  supabaseClient: any;
   threadId: string;
   status: QueryStatus;
   userId: string;
   role: string;
-}): QueryThread | null {
-  const store = getQueriesStore();
-  const thread = store.find((t) => t.id === input.threadId);
-  if (!thread || !canAccessThread(thread, input.userId, input.role)) return null;
-  thread.status = input.status;
-  thread.updatedAt = `Today, ${nowLabel()}`;
-  return thread;
+}): Promise<QueryThread | null> {
+  if (!isSupabaseConfigured()) {
+    const store = getQueriesStore();
+    const thread = store.find((t) => t.id === input.threadId);
+    if (!thread || !canAccessThread(thread, input.userId, input.role)) return null;
+    thread.status = input.status;
+    thread.updatedAt = `Today, ${nowLabel()}`;
+    return thread;
+  }
+
+  const { data, error } = await input.supabaseClient
+    .from("queries")
+    .update({ status: input.status, updated_at: new Date().toISOString() })
+    .eq("id", input.threadId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+
+  return getQueryForUserById(input.supabaseClient, input.threadId, input.userId, input.role);
 }
 
-export function deleteQueryThread(input: {
+export async function deleteQueryThread(input: {
+  supabaseClient: any;
   threadId: string;
   userId: string;
   role: string;
-}): boolean {
-  const store = getQueriesStore();
-  const idx = store.findIndex((t) => t.id === input.threadId);
-  if (idx === -1) return false;
-  const thread = store[idx];
-  if (input.role !== "admin" && thread.authorId !== input.userId) return false;
-  store.splice(idx, 1);
-  return true;
+}): Promise<boolean> {
+  if (!isSupabaseConfigured()) {
+    const store = getQueriesStore();
+    const idx = store.findIndex((t) => t.id === input.threadId);
+    if (idx === -1) return false;
+    const thread = store[idx];
+    if (input.role !== "admin" && thread.authorId !== input.userId) return false;
+    store.splice(idx, 1);
+    return true;
+  }
+
+  const { data, error } = await input.supabaseClient
+    .from("queries")
+    .delete()
+    .eq("id", input.threadId)
+    .select("id");
+
+  if (error) throw new Error(error.message);
+  return Boolean(data?.length);
 }

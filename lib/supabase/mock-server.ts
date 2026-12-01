@@ -62,6 +62,7 @@ function createSeedStore(): MockStore {
       {
         id: "stu-1",
         profile_id: "demo-student",
+        parent_profile_id: null,
         full_name: "Amina Khan",
         class_id: "cls-1",
         parent_email: "amina.parent@eduvista.local",
@@ -70,7 +71,8 @@ function createSeedStore(): MockStore {
       },
       {
         id: "stu-2",
-        profile_id: "demo-parent",
+        profile_id: null,
+        parent_profile_id: "demo-parent",
         full_name: "Bilal Raza",
         class_id: "cls-1",
         parent_email: "parent@eduvista.local",
@@ -269,7 +271,9 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
   private payload: any = null;
   private onConflict?: string;
   private filters: Array<[string, any]> = [];
+  private orGroups: Array<Array<[string, string]>> = [];
   private orderBy?: { col: string; ascending: boolean };
+  private rowLimit?: number;
   private mode: "many" | "single" | "maybeSingle" = "many";
 
   constructor(
@@ -312,8 +316,27 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
     return this;
   }
 
+  or(expression: string) {
+    const clauses = expression
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part): [string, string] | null => {
+        const match = part.match(/^([^.]+)\.eq\.(.+)$/);
+        return match ? [match[1], match[2]] : null;
+      })
+      .filter((item): item is [string, string] => Boolean(item));
+    if (clauses.length) this.orGroups.push(clauses);
+    return this;
+  }
+
   order(column: string, options?: { ascending?: boolean }) {
     this.orderBy = { col: column, ascending: options?.ascending ?? true };
+    return this;
+  }
+
+  limit(count: number) {
+    this.rowLimit = count;
     return this;
   }
 
@@ -328,7 +351,9 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
   }
 
   private matchesFilters(row: Row): boolean {
-    return this.filters.every(([col, val]) => row[col] === val);
+    const eqOk = this.filters.every(([col, val]) => row[col] === val);
+    const orOk = this.orGroups.every((group) => group.some(([col, val]) => row[col] === val));
+    return eqOk && orOk;
   }
 
   private execute(): { data: any; error: null } {
@@ -404,6 +429,10 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
         const cmp = compareValues(a[col], b[col]);
         return ascending ? cmp : -cmp;
       });
+    }
+
+    if (this.rowLimit !== undefined) {
+      selected = selected.slice(0, this.rowLimit);
     }
 
     if (this.mode === "single" || this.mode === "maybeSingle") {

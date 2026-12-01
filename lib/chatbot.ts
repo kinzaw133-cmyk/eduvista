@@ -70,7 +70,8 @@ export async function generateChatbotReply({
     const { data: me } = await supabaseClient
       .from("students")
       .select("*, classes(name,zoom_link)")
-      .eq("profile_id", userId)
+      .or(`profile_id.eq.${userId},parent_profile_id.eq.${userId}`)
+      .limit(1)
       .maybeSingle();
 
     if (!me) {

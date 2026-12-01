@@ -3,8 +3,8 @@ import { listQueriesForUser } from "@/lib/queries-store";
 import { QueriesClient } from "./queries-client";
 
 export default async function QueriesPage() {
-  const { p } = await requireRole();
-  const threads = listQueriesForUser(p.id, p.role);
+  const { s, p } = await requireRole();
+  const threads = await listQueriesForUser(s, p.id, p.role);
 
   return (
     <QueriesClient

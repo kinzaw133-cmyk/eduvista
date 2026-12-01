@@ -9,7 +9,12 @@ const STATUS_BADGE: Record<string, string> = {
 
 export default async function Page() {
   const { s, p } = await requireRole("student", "parent");
-  const { data: me } = await s.from("students").select("*, classes(name,zoom_link)").eq("profile_id", p.id).maybeSingle();
+  const { data: me } = await s
+    .from("students")
+    .select("*, classes(name,zoom_link)")
+    .or(`profile_id.eq.${p.id},parent_profile_id.eq.${p.id}`)
+    .limit(1)
+    .maybeSingle();
   if (!me) {
     return (
       <div className="card">
