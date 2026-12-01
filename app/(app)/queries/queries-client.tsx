@@ -1,17 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BotIcon,
   CircleCheckIcon,
   ClockIcon,
   MessageSquareIcon,
   PlusIcon,
+  RefreshIcon,
   SendIcon,
   TrashIcon,
 } from "@/components/icons";
-import { askBotInThread, createQuery, removeQuery, replyQuery, setQueryStatus } from "@/lib/queries-api";
+import { askBotInThread, createQuery, fetchQueries, removeQuery, replyQuery, setQueryStatus } from "@/lib/queries-api";
 import { QUERY_CATEGORIES, type QueryThread } from "@/lib/queries-store";
+import { sbBrowser } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { alertError, confirmPopup, toastSuccess } from "@/lib/swal";
 
 const ROLE_BADGE: Record<string, string> = {
@@ -46,6 +49,45 @@ export function QueriesClient({
   const [newMsg, setNewMsg] = useState("");
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const realtimeEnabled = isSupabaseConfigured();
+
+  const refreshThreads = useCallback(async (showToast = false) => {
+    setRefreshing(true);
+    try {
+      const res = await fetchQueries();
+      setThreads(res.threads);
+      if (showToast) {
+        await toastSuccess("Inbox synced");
+      }
+    } catch {
+      // Ignore transient background refresh issues
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!realtimeEnabled) return;
+    const client = sbBrowser() as any;
+    if (typeof client?.channel !== "function") return;
+
+    const channel = client
+      .channel("eduvista-queries-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "queries" }, () => {
+        void refreshThreads(false);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "query_messages" }, () => {
+        void refreshThreads(false);
+      })
+      .subscribe();
+
+    return () => {
+      if (typeof client.removeChannel === "function") {
+        client.removeChannel(channel);
+      }
+    };
+  }, [realtimeEnabled, refreshThreads]);
 
   const filteredThreads = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -167,11 +209,26 @@ export function QueriesClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
             <ClockIcon className="h-4 w-4 text-gold" />
             {openCount} open {openCount === 1 ? "query" : "queries"}
           </span>
+          {realtimeEnabled && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+              Live sync
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void refreshThreads(true)}
+            disabled={refreshing}
+            className="btn-secondary !py-2 !text-xs"
+            title="Refresh queries"
+          >
+            <RefreshIcon className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> Refresh
+          </button>
           <button type="button" onClick={() => setShowNew((v) => !v)} className="btn">
             <PlusIcon className="h-4 w-4" /> New query
           </button>

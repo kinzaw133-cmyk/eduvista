@@ -100,7 +100,7 @@ export function QueriesWidget() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-5 right-5 z-40 print:hidden">
       {open && (
         <div className="mb-3 flex h-[470px] w-[345px] flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_55px_rgba(11,31,68,0.24)] sm:w-[385px]">
           {/* Header */}

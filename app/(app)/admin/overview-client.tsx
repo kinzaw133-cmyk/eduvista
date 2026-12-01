@@ -7,7 +7,9 @@ import {
   BookOpenIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ClockIcon,
   GraduationCapIcon,
+  MegaphoneIcon,
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
@@ -55,6 +57,14 @@ interface ResultRow {
   total: number;
 }
 
+interface AnnouncementRow {
+  id: string;
+  title: string;
+  body: string;
+  audience: string;
+  author_name?: string;
+}
+
 interface OverviewProps {
   adminName: string;
   teachers: TeacherRow[];
@@ -63,6 +73,7 @@ interface OverviewProps {
   attendance: AttendanceRow[];
   assignments: AssignmentRow[];
   results: ResultRow[];
+  announcements?: AnnouncementRow[];
 }
 
 const AVATAR_GRADIENTS = [
@@ -114,6 +125,7 @@ export function OverviewClient({
   attendance,
   assignments,
   results,
+  announcements = [],
 }: OverviewProps) {
   const [feeMode, setFeeMode] = useState<"collected" | "pending" | "all">("all");
   const [period, setPeriod] = useState<"weekly" | "monthly">("weekly");
@@ -491,11 +503,16 @@ export function OverviewClient({
                   Manage class subjects, Zoom rooms, and role access permissions cleanly in one place.
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-navy">{classes.length} active classrooms</span>
-                <Link href="/admin/classes" className="btn !rounded-full !px-3.5 !py-1.5 !text-xs">
-                  Open classes
-                </Link>
+                <div className="flex gap-1.5">
+                  <Link href="/admin/timetable" className="btn-secondary !rounded-full !px-3 !py-1.5 !text-xs">
+                    <ClockIcon className="h-3.5 w-3.5" /> Timetable
+                  </Link>
+                  <Link href="/admin/classes" className="btn !rounded-full !px-3.5 !py-1.5 !text-xs">
+                    Open classes
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
@@ -589,6 +606,35 @@ export function OverviewClient({
                 </p>
               </Link>
             ))}
+          </div>
+        </div>
+
+        {/* Recent Notices */}
+        <div className="bento-card space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <MegaphoneIcon className="h-4 w-4 text-amber-500" />
+              <h2 className="text-sm font-bold text-ink">Notice Board</h2>
+            </div>
+            <Link href="/announcements" className="text-xs font-semibold text-brand hover:underline">
+              Manage
+            </Link>
+          </div>
+          <div className="space-y-2">
+            {announcements.slice(0, 3).map((item) => (
+              <div key={item.id} className="rounded-2xl bg-slate-50/80 px-3 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-xs font-semibold text-ink">{item.title}</p>
+                  <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-700">
+                    {item.audience}
+                  </span>
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{item.body}</p>
+              </div>
+            ))}
+            {!announcements.length && (
+              <p className="text-xs text-slate-400">No notices posted yet.</p>
+            )}
           </div>
         </div>
 

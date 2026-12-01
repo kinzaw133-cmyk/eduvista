@@ -13,20 +13,27 @@ const NAV: Record<string, NavItem[]> = {
     { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
     { href: "/admin/students", label: "Students & Fees", icon: "students" },
     { href: "/admin/classes", label: "Classes & Zoom", icon: "classes" },
+    { href: "/admin/timetable", label: "Timetable", icon: "timetable" },
     { href: "/admin/permissions", label: "Roles & Permissions", icon: "permissions" },
+    { href: "/announcements", label: "Announcements", icon: "announcements" },
     { href: "/queries", label: "Queries Chat", icon: "queries" },
   ],
   teacher: [
+    { href: "/teacher", label: "Overview", icon: "overview" },
     { href: "/teacher/attendance", label: "Attendance", icon: "attendance" },
     { href: "/teacher/assignments", label: "Assignments", icon: "assignments" },
+    { href: "/teacher/results", label: "Gradebook", icon: "results" },
+    { href: "/announcements", label: "Announcements", icon: "announcements" },
     { href: "/queries", label: "Queries Chat", icon: "queries" },
   ],
   student: [
     { href: "/student", label: "My Dashboard", icon: "overview" },
+    { href: "/announcements", label: "Announcements", icon: "announcements" },
     { href: "/queries", label: "Queries Chat", icon: "queries" },
   ],
   parent: [
     { href: "/student", label: "Dashboard", icon: "overview" },
+    { href: "/announcements", label: "Announcements", icon: "announcements" },
     { href: "/queries", label: "Queries Chat", icon: "queries" },
   ],
 };
@@ -58,7 +65,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen bg-surface p-3 md:p-5">
       <div className="mx-auto flex max-w-[1480px] flex-col gap-5 lg:flex-row">
-        <aside className="flex shrink-0 flex-col justify-between rounded-[28px] bg-gradient-to-b from-[#0B1F44] via-[#102B5C] to-[#0B1F44] p-4 text-white shadow-[0_20px_50px_rgba(11,31,68,0.28)] lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-64 lg:p-5">
+        <aside className="flex shrink-0 flex-col justify-between rounded-[28px] bg-gradient-to-b from-[#0B1F44] via-[#102B5C] to-[#0B1F44] p-4 text-white shadow-[0_20px_50px_rgba(11,31,68,0.28)] lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-64 lg:p-5 print:hidden">
           <div className="space-y-6">
             <div className="space-y-2">
               <EduVistaLogo variant="dark" compact />

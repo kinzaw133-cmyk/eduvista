@@ -188,6 +188,7 @@ function canAccessThread(thread: QueryThread, userId: string, role: string): boo
 function mapSupabaseThread(row: any): QueryThread {
   const rawMessages = Array.isArray(row.query_messages) ? [...row.query_messages] : [];
   rawMessages.sort((a, b) => String(a.created_at ?? "").localeCompare(String(b.created_at ?? "")));
+  const firstHuman = rawMessages.find((m) => m.sender_role !== "bot") ?? rawMessages[0];
 
   return {
     id: String(row.id),
@@ -195,8 +196,8 @@ function mapSupabaseThread(row: any): QueryThread {
     category: String(row.category ?? "General"),
     status: row.status === "resolved" ? "resolved" : "open",
     authorId: String(row.author_id ?? ""),
-    authorName: String(row.author_name || "EduVista User"),
-    authorRole: String(row.author_role || "student"),
+    authorName: String(row.author_name || firstHuman?.sender_name || "EduVista User"),
+    authorRole: String(row.author_role || firstHuman?.sender_role || "student"),
     updatedAt: formatIsoTimestamp(row.updated_at),
     messages: rawMessages.map((m) => ({
       id: String(m.id),
@@ -211,6 +212,17 @@ function mapSupabaseThread(row: any): QueryThread {
 
 const THREAD_SELECT =
   "id, subject, category, status, author_id, author_name, author_role, updated_at, query_messages(id, sender_id, sender_name, sender_role, body, created_at)";
+const THREAD_SELECT_FALLBACK =
+  "id, subject, category, status, author_id, updated_at, query_messages(id, sender_id, sender_name, sender_role, body, created_at)";
+
+function isMissingAuthorCol(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return (
+    err.code === "42703" ||
+    err.code === "PGRST204" ||
+    /author_(name|role)/i.test(err.message ?? "")
+  );
+}
 
 export async function listQueriesForUser(
   supabaseClient: any,
@@ -223,10 +235,17 @@ export async function listQueriesForUser(
       .map((t) => ({ ...t, messages: [...t.messages] }));
   }
 
-  const { data, error } = await supabaseClient
+  let { data, error } = await supabaseClient
     .from("queries")
     .select(THREAD_SELECT)
     .order("updated_at", { ascending: false });
+
+  if (isMissingAuthorCol(error)) {
+    ({ data, error } = await supabaseClient
+      .from("queries")
+      .select(THREAD_SELECT_FALLBACK)
+      .order("updated_at", { ascending: false }));
+  }
 
   if (error) throw new Error(error.message);
   return (data ?? []).map(mapSupabaseThread);
@@ -243,11 +262,19 @@ export async function getQueryForUserById(
     return found ? { ...found, messages: [...found.messages] } : null;
   }
 
-  const { data, error } = await supabaseClient
+  let { data, error } = await supabaseClient
     .from("queries")
     .select(THREAD_SELECT)
     .eq("id", threadId)
     .maybeSingle();
+
+  if (isMissingAuthorCol(error)) {
+    ({ data, error } = await supabaseClient
+      .from("queries")
+      .select(THREAD_SELECT_FALLBACK)
+      .eq("id", threadId)
+      .maybeSingle());
+  }
 
   if (error) throw new Error(error.message);
   return data ? mapSupabaseThread(data) : null;
@@ -288,7 +315,7 @@ export async function createQueryThread(input: {
     return thread;
   }
 
-  const { data: created, error: qErr } = await input.supabaseClient
+  let { data: created, error: qErr } = await input.supabaseClient
     .from("queries")
     .insert({
       subject: input.subject.trim(),
@@ -300,6 +327,19 @@ export async function createQueryThread(input: {
     })
     .select("id")
     .single();
+
+  if (isMissingAuthorCol(qErr)) {
+    ({ data: created, error: qErr } = await input.supabaseClient
+      .from("queries")
+      .insert({
+        subject: input.subject.trim(),
+        category: input.category.trim() || "General",
+        status: "open",
+        author_id: input.userId,
+      })
+      .select("id")
+      .single());
+  }
 
   if (qErr || !created) throw new Error(qErr?.message ?? "Failed to create query.");
 

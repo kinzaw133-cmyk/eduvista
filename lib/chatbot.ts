@@ -9,26 +9,26 @@ const ROLE_SUGGESTIONS: Record<string, ChatbotSuggestion[]> = {
     { label: "Attendance %", prompt: "What is my attendance?" },
     { label: "Zoom link", prompt: "What is my class Zoom link?" },
     { label: "Assignments", prompt: "Show my upcoming assignments" },
-    { label: "Results", prompt: "Show my exam results" },
+    { label: "Announcements", prompt: "Show latest school announcements" },
   ],
   parent: [
     { label: "Child fee balance", prompt: "What is the fee status?" },
     { label: "Attendance", prompt: "Show attendance summary" },
     { label: "Zoom link", prompt: "Share the online class Zoom link" },
     { label: "Timetable", prompt: "What is the class timetable?" },
-    { label: "Results", prompt: "Show latest subject marks" },
+    { label: "Notices", prompt: "Any new announcements or PTM news?" },
   ],
   teacher: [
     { label: "My classes", prompt: "How many classes and students do we have?" },
     { label: "Assignments", prompt: "List active assignments" },
     { label: "Timetable", prompt: "Show weekly timetable" },
-    { label: "Attendance", prompt: "Give attendance overview" },
+    { label: "Announcements", prompt: "Show recent faculty notices" },
   ],
   admin: [
     { label: "Fee summary", prompt: "Give me the school fee collection summary" },
     { label: "Faculty count", prompt: "List teachers and departments" },
     { label: "Attendance rate", prompt: "What is the overall attendance rate?" },
-    { label: "Classes", prompt: "List all active classes" },
+    { label: "Announcements", prompt: "Show recent school announcements" },
   ],
 };
 
@@ -58,11 +58,36 @@ export async function generateChatbotReply({
   const isStudentLike = role === "student" || role === "parent";
 
   if (hasAny(q, ["hello", "hi", "hey", "salam", "assalam"])) {
-    return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, or timetables.`;
+    return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, announcements, or timetables.`;
   }
 
   if (hasAny(q, ["sign out", "logout", "switch role", "password"])) {
     return "You can sign out using the Sign out button at the bottom of the sidebar, which returns you to the login page. Every role requires a 6+ character password.";
+  }
+
+  if (hasAny(q, ["announcement", "notice", "news", "holiday", "ptm", "circular", "event"])) {
+    const { data: notices, error } = await supabaseClient
+      .from("announcements")
+      .select("title,body,audience,created_at")
+      .order("created_at", { ascending: false })
+      .limit(6);
+
+    if (error) {
+      return "You can view school circulars and PTMs on the Announcements page in the left sidebar.";
+    }
+
+    const filtered = (notices ?? []).filter((n: any) => {
+      if (role === "admin") return true;
+      if (role === "teacher") return n.audience === "all" || n.audience === "teachers";
+      if (role === "parent") return n.audience === "all" || n.audience === "parents";
+      return n.audience === "all" || n.audience === "students";
+    });
+
+    if (!filtered.length) {
+      return "There are no active announcements for your portal right now. Check the Announcements page anytime.";
+    }
+    const list = filtered.slice(0, 3).map((n: any) => `${n.title}: ${n.body}`).join(" | ");
+    return `Latest EduVista announcements (${filtered.length}): ${list}`;
   }
 
   // Student / Parent data-aware queries

@@ -35,6 +35,21 @@
   @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
 }
 
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-blue-50/50 active:translate-y-0;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .card,
+  .bento-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}
+
 .card {
   @apply rounded-3xl border border-slate-200/70 bg-white p-5 shadow-[0_8px_30px_rgba(11,31,68,0.05)] transition-all duration-300;
 }

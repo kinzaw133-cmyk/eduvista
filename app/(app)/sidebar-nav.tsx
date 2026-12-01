@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AwardIcon,
   BookOpenIcon,
   CalendarCheckIcon,
   ClipboardListIcon,
+  ClockIcon,
   GraduationCapIcon,
   LayoutDashboardIcon,
+  MegaphoneIcon,
   MessageSquareIcon,
   ShieldCheckIcon,
   UsersIcon,
@@ -16,7 +19,18 @@ import {
 export interface NavItem {
   href: string;
   label: string;
-  icon: "overview" | "teachers" | "students" | "classes" | "permissions" | "attendance" | "assignments" | "queries";
+  icon:
+    | "overview"
+    | "teachers"
+    | "students"
+    | "classes"
+    | "timetable"
+    | "permissions"
+    | "attendance"
+    | "assignments"
+    | "results"
+    | "announcements"
+    | "queries";
 }
 
 function renderIcon(icon: NavItem["icon"]) {
@@ -30,12 +44,18 @@ function renderIcon(icon: NavItem["icon"]) {
       return <GraduationCapIcon className={cls} />;
     case "classes":
       return <BookOpenIcon className={cls} />;
+    case "timetable":
+      return <ClockIcon className={cls} />;
     case "permissions":
       return <ShieldCheckIcon className={cls} />;
     case "attendance":
       return <CalendarCheckIcon className={cls} />;
     case "assignments":
       return <ClipboardListIcon className={cls} />;
+    case "results":
+      return <AwardIcon className={cls} />;
+    case "announcements":
+      return <MegaphoneIcon className={cls} />;
     case "queries":
       return <MessageSquareIcon className={cls} />;
   }
@@ -48,8 +68,8 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
     <nav className="flex gap-1.5 overflow-x-auto lg:flex-col lg:space-y-1 lg:overflow-visible">
       {items.map((item) => {
         const active =
-          item.href === "/admin"
-            ? pathname === "/admin"
+          item.href === "/admin" || item.href === "/teacher"
+            ? pathname === item.href
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
           <Link

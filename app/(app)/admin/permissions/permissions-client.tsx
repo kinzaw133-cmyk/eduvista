@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import { ShieldCheckIcon } from "@/components/icons";
-import { toastSuccess } from "@/lib/swal";
+import { alertError, toastSuccess } from "@/lib/swal";
 
-type RoleKey = "admin" | "teacher" | "student" | "parent";
+export type RoleKey = "admin" | "teacher" | "student" | "parent";
+
+export interface AuditEntry {
+  id: string;
+  actor: string;
+  detail: string;
+  time: string;
+}
 
 interface RoleMeta {
   key: RoleKey;
@@ -95,19 +102,28 @@ const INITIAL_GRANTS: Record<RoleKey, Record<string, boolean>> = {
 export function PermissionsClient({
   teacherCount,
   studentCount,
+  initialGrants,
+  initialAuditLogs,
+  persistenceReady = true,
 }: {
   teacherCount: number;
   studentCount: number;
+  initialGrants?: Record<RoleKey, Record<string, boolean>>;
+  initialAuditLogs?: AuditEntry[];
+  persistenceReady?: boolean;
 }) {
   const [selectedRole, setSelectedRole] = useState<RoleKey>("admin");
-  const [grants, setGrants] = useState(INITIAL_GRANTS);
-  const [auditLog, setAuditLog] = useState([
-    { id: "log-1", actor: "Principal", detail: "Enabled 'Mark daily attendance' for Teacher", time: "Today, 09:40 AM" },
-    { id: "log-2", actor: "Principal", detail: "Restricted 'Record fee payments' to Admin only", time: "Today, 09:15 AM" },
-    { id: "log-3", actor: "Principal", detail: "Granted 'Manage Zoom links' to Admin / Principal", time: "Yesterday, 04:20 PM" },
-    { id: "log-4", actor: "Principal", detail: "Enabled 'View & publish grades' for Student & Parent", time: "Nov 28, 11:05 AM" },
-    { id: "log-5", actor: "System", detail: "Initialized campus RLS role baseline policies", time: "Nov 25, 08:30 AM" },
-  ]);
+  const [grants, setGrants] = useState(initialGrants ?? INITIAL_GRANTS);
+  const [saving, setSaving] = useState(false);
+  const [auditLog, setAuditLog] = useState<AuditEntry[]>(
+    initialAuditLogs ?? [
+      { id: "log-1", actor: "Principal", detail: "Enabled 'Mark daily attendance' for Teacher", time: "Today, 09:40 AM" },
+      { id: "log-2", actor: "Principal", detail: "Restricted 'Record fee payments' to Admin only", time: "Today, 09:15 AM" },
+      { id: "log-3", actor: "Principal", detail: "Granted 'Manage Zoom links' to Admin / Principal", time: "Yesterday, 04:20 PM" },
+      { id: "log-4", actor: "Principal", detail: "Enabled 'View & publish grades' for Student & Parent", time: "Nov 28, 11:05 AM" },
+      { id: "log-5", actor: "System", detail: "Initialized campus RLS role baseline policies", time: "Nov 25, 08:30 AM" },
+    ]
+  );
 
   const totalPerms = CATEGORIES.reduce((sum, c) => sum + c.items.length, 0);
   const activeRoleMeta = ROLES.find((r) => r.key === selectedRole)!;
@@ -117,22 +133,53 @@ export function PermissionsClient({
     return Object.values(grants[role]).filter(Boolean).length;
   }
 
+  async function persistUpdate(
+    role: RoleKey,
+    nextRoleGrants: Record<string, boolean>,
+    detail: string,
+    title: string,
+    subtitle: string
+  ) {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/permissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role, grants: nextRoleGrants, detail }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(typeof payload?.error === "string" ? payload.error : "Could not save permissions");
+      }
+      await toastSuccess(title, payload?.persisted === false ? `${subtitle} (preview only — run schema.sql)` : subtitle);
+    } catch (err) {
+      await alertError("Save failed", err instanceof Error ? err.message : "Could not persist permission update.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function togglePerm(permId: string, label: string) {
     const nextValue = !activeGrants[permId];
+    const nextRoleGrants = { ...activeGrants, [permId]: nextValue };
+    const detail = `${nextValue ? "Granted" : "Revoked"} '${label}' for ${activeRoleMeta.title}`;
     setGrants((prev) => ({
       ...prev,
-      [selectedRole]: { ...prev[selectedRole], [permId]: nextValue },
+      [selectedRole]: nextRoleGrants,
     }));
     setAuditLog((prev) => [
       {
         id: `log-${Date.now()}`,
         actor: "Admin",
-        detail: `${nextValue ? "Granted" : "Revoked"} '${label}' for ${activeRoleMeta.title}`,
+        detail,
         time: "Just now",
       },
-      ...prev.slice(0, 5),
+      ...prev.slice(0, 11),
     ]);
-    void toastSuccess(
+    void persistUpdate(
+      selectedRole,
+      nextRoleGrants,
+      detail,
       nextValue ? "Permission granted" : "Permission revoked",
       `${label} (${activeRoleMeta.title})`
     );
@@ -141,21 +188,24 @@ export function PermissionsClient({
   function toggleCategoryAll(cat: PermissionCategory) {
     const allOn = cat.items.every((item) => activeGrants[item.id]);
     const targetVal = !allOn;
-    setGrants((prev) => {
-      const updated = { ...prev[selectedRole] };
-      for (const item of cat.items) updated[item.id] = targetVal;
-      return { ...prev, [selectedRole]: updated };
-    });
+    const nextRoleGrants = { ...activeGrants };
+    for (const item of cat.items) nextRoleGrants[item.id] = targetVal;
+    const detail = `${targetVal ? "Allowed all" : "Revoked all"} in ${cat.title} for ${activeRoleMeta.title}`;
+
+    setGrants((prev) => ({ ...prev, [selectedRole]: nextRoleGrants }));
     setAuditLog((prev) => [
       {
         id: `log-${Date.now()}`,
         actor: "Admin",
-        detail: `${targetVal ? "Allowed all" : "Revoked all"} in ${cat.title} for ${activeRoleMeta.title}`,
+        detail,
         time: "Just now",
       },
-      ...prev.slice(0, 5),
+      ...prev.slice(0, 11),
     ]);
-    void toastSuccess(
+    void persistUpdate(
+      selectedRole,
+      nextRoleGrants,
+      detail,
       targetVal ? "Category allowed" : "Category revoked",
       `${cat.title} for ${activeRoleMeta.title}`
     );
@@ -167,12 +217,14 @@ export function PermissionsClient({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">Roles & permissions</h1>
           <p className="text-xs text-slate-500">
-            Configure what each school role can view and manage across EduVista.
+            {persistenceReady
+              ? "Configure and persist role capabilities across EduVista."
+              : "Preview mode: run updated supabase/schema.sql to persist toggles in Supabase."}
           </p>
         </div>
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
           <ShieldCheckIcon className="h-4 w-4 text-brand" />
-          {countEnabled(selectedRole)} of {totalPerms} permissions active
+          {saving ? "Saving..." : `${countEnabled(selectedRole)} of ${totalPerms} permissions active`}
         </span>
       </div>
 

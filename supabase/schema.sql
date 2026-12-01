@@ -85,7 +85,19 @@ create table if not exists public.results (
   total numeric(10, 2) not null default 100 check (total > 0 and marks <= total)
 );
 
--- 3. Queries Chat & Chatbot tables
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'results_student_subject_unique'
+      and conrelid = 'public.results'::regclass
+  ) then
+    alter table public.results
+      add constraint results_student_subject_unique unique (student_id, subject);
+  end if;
+end $$;
+
+-- 3. Queries Chat, Announcements, Fee Receipts, Submissions & Role Permissions
 create table if not exists public.queries (
   id uuid primary key default gen_random_uuid(),
   subject text not null,
@@ -109,6 +121,58 @@ create table if not exists public.query_messages (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  body text not null,
+  audience text not null default 'all' check (audience in ('all', 'teachers', 'students', 'parents')),
+  class_id uuid references public.classes(id) on delete set null,
+  author_id uuid references auth.users(id) on delete set null default auth.uid(),
+  author_name text not null default 'School Office',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.fee_payments (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id) on delete cascade,
+  amount numeric(10, 2) not null check (amount > 0),
+  receipt_no text not null,
+  note text,
+  paid_at timestamptz not null default now()
+);
+
+create table if not exists public.assignment_submissions (
+  id uuid primary key default gen_random_uuid(),
+  assignment_id uuid not null references public.assignments(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  submission_url text,
+  note text,
+  grade text,
+  submitted_at timestamptz not null default now(),
+  unique (assignment_id, student_id)
+);
+
+create table if not exists public.role_permissions (
+  role text primary key check (role in ('admin', 'teacher', 'student', 'parent')),
+  grants jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.permission_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor text not null default 'Admin',
+  detail text not null,
+  created_at timestamptz not null default now()
+);
+
+-- Upgrade columns safely if tables existed from an earlier run
+alter table public.students
+  add column if not exists parent_profile_id uuid references public.profiles(id) on delete set null;
+alter table public.queries
+  add column if not exists author_name text not null default '';
+alter table public.queries
+  add column if not exists author_role text not null default 'student';
+
 -- 4. Foreign-key & RLS lookup indexes
 create index if not exists subjects_class_id_idx on public.subjects (class_id);
 create index if not exists teachers_profile_id_idx on public.teachers (profile_id);
@@ -122,6 +186,10 @@ create index if not exists assignments_created_by_idx on public.assignments (cre
 create index if not exists results_student_id_idx on public.results (student_id);
 create index if not exists queries_author_id_idx on public.queries (author_id);
 create index if not exists query_messages_thread_id_idx on public.query_messages (thread_id);
+create index if not exists announcements_class_id_idx on public.announcements (class_id);
+create index if not exists announcements_author_id_idx on public.announcements (author_id);
+create index if not exists fee_payments_student_id_idx on public.fee_payments (student_id);
+create index if not exists assignment_submissions_student_id_idx on public.assignment_submissions (student_id);
 
 -- 5. Security-definer helper functions (pinned search_path)
 create or replace function private.my_role()
@@ -146,9 +214,20 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  requested_role text;
 begin
-  insert into public.profiles (id, full_name)
-  values (new.id, nullif(trim(coalesce(new.raw_user_meta_data->>'full_name', '')), ''));
+  requested_role := coalesce(new.raw_user_meta_data->>'role', 'student');
+  if requested_role not in ('admin', 'teacher', 'student', 'parent') then
+    requested_role := 'student';
+  end if;
+
+  insert into public.profiles (id, full_name, role)
+  values (
+    new.id,
+    nullif(trim(coalesce(new.raw_user_meta_data->>'full_name', '')), ''),
+    requested_role
+  );
   return new;
 end;
 $$;
@@ -173,7 +252,12 @@ grant select, insert, update, delete on
   public.assignments,
   public.results,
   public.queries,
-  public.query_messages
+  public.query_messages,
+  public.announcements,
+  public.fee_payments,
+  public.assignment_submissions,
+  public.role_permissions,
+  public.permission_audit_logs
 to authenticated;
 
 -- Prevent non-admin users from escalating their own role
@@ -191,6 +275,11 @@ alter table public.assignments enable row level security;
 alter table public.results enable row level security;
 alter table public.queries enable row level security;
 alter table public.query_messages enable row level security;
+alter table public.announcements enable row level security;
+alter table public.fee_payments enable row level security;
+alter table public.assignment_submissions enable row level security;
+alter table public.role_permissions enable row level security;
+alter table public.permission_audit_logs enable row level security;
 
 -- 8. Admin full-access policies across all tables
 do $$
@@ -200,7 +289,8 @@ begin
   foreach t in array array[
     'profiles', 'classes', 'subjects', 'teachers', 'students',
     'timetable', 'attendance', 'assignments', 'results',
-    'queries', 'query_messages'
+    'queries', 'query_messages', 'announcements', 'fee_payments',
+    'assignment_submissions', 'role_permissions', 'permission_audit_logs'
   ] loop
     execute format('drop policy if exists "admin all" on public.%I', t);
     execute format(
@@ -461,5 +551,119 @@ create policy "query_messages insert"
     )
   );
 
--- Make yourself principal after signing up:
--- update public.profiles set role = 'admin' where id = '<your-user-id>';
+-- announcements: teachers read/insert & delete own; students & parents read matching notices
+drop policy if exists "announcements teacher select" on public.announcements;
+create policy "announcements teacher select"
+  on public.announcements for select to authenticated
+  using ((select private.my_role()) = 'teacher');
+
+drop policy if exists "announcements teacher insert" on public.announcements;
+create policy "announcements teacher insert"
+  on public.announcements for insert to authenticated
+  with check (
+    (select private.my_role()) = 'teacher'
+    and author_id = (select auth.uid())
+  );
+
+drop policy if exists "announcements teacher delete own" on public.announcements;
+create policy "announcements teacher delete own"
+  on public.announcements for delete to authenticated
+  using ((select private.my_role()) = 'teacher' and author_id = (select auth.uid()));
+
+drop policy if exists "announcements student or parent select" on public.announcements;
+create policy "announcements student or parent select"
+  on public.announcements for select to authenticated
+  using (
+    audience in ('all', (select private.my_role()) || 's')
+    and (
+      class_id is null
+      or exists (
+        select 1 from public.students s
+        where s.class_id = announcements.class_id
+          and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+      )
+    )
+  );
+
+-- fee_payments: students & parents read their own payment receipts
+drop policy if exists "fee_payments student or parent select" on public.fee_payments;
+create policy "fee_payments student or parent select"
+  on public.fee_payments for select to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = fee_payments.student_id
+        and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+    )
+  );
+
+-- assignment_submissions: teachers read & grade; students submit/update their own
+drop policy if exists "submissions teacher select" on public.assignment_submissions;
+create policy "submissions teacher select"
+  on public.assignment_submissions for select to authenticated
+  using ((select private.my_role()) = 'teacher');
+
+drop policy if exists "submissions teacher update" on public.assignment_submissions;
+create policy "submissions teacher update"
+  on public.assignment_submissions for update to authenticated
+  using ((select private.my_role()) = 'teacher')
+  with check ((select private.my_role()) = 'teacher');
+
+drop policy if exists "submissions student select" on public.assignment_submissions;
+create policy "submissions student select"
+  on public.assignment_submissions for select to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = assignment_submissions.student_id
+        and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+    )
+  );
+
+drop policy if exists "submissions student insert" on public.assignment_submissions;
+create policy "submissions student insert"
+  on public.assignment_submissions for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.students s
+      where s.id = assignment_submissions.student_id
+        and s.profile_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "submissions student update" on public.assignment_submissions;
+create policy "submissions student update"
+  on public.assignment_submissions for update to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = assignment_submissions.student_id
+        and s.profile_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.students s
+      where s.id = assignment_submissions.student_id
+        and s.profile_id = (select auth.uid())
+    )
+  );
+
+-- 10. Enable Supabase Realtime on Queries Chat tables
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'queries'
+    ) then
+      alter publication supabase_realtime add table public.queries;
+    end if;
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'query_messages'
+    ) then
+      alter publication supabase_realtime add table public.query_messages;
+    end if;
+  end if;
+end $$;
