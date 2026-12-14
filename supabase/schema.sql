@@ -215,6 +215,18 @@ create table if not exists public.staff_payroll (
   unique (teacher_id, month)
 );
 
+create table if not exists public.exam_schedule (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.classes(id) on delete cascade,
+  subject text not null,
+  exam_name text not null default 'Winter Mid-Term 2026',
+  exam_date date not null,
+  start_time time not null default '09:00',
+  room text not null default 'Hall A',
+  total_marks numeric(10, 2) not null default 100 check (total_marks > 0),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.assignment_submissions (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null references public.assignments(id) on delete cascade,
@@ -240,6 +252,36 @@ create table if not exists public.permission_audit_logs (
 );
 
 -- Upgrade columns safely if tables existed from an earlier run
+alter table public.classes
+  add column if not exists level text default 'Primary';
+alter table public.classes
+  add column if not exists bise_board text;
+alter table public.classes
+  add column if not exists bise_group text;
+alter table public.teachers
+  add column if not exists designation text;
+alter table public.teachers
+  add column if not exists cnic text;
+alter table public.teachers
+  add column if not exists phone text;
+alter table public.teachers
+  add column if not exists base_salary numeric(10, 2) not null default 50000;
+alter table public.teachers
+  add column if not exists allowances numeric(10, 2) not null default 0;
+alter table public.teachers
+  add column if not exists deductions numeric(10, 2) not null default 0;
+alter table public.results
+  add column if not exists theory_marks numeric(10, 2) not null default 0;
+alter table public.results
+  add column if not exists theory_total numeric(10, 2) not null default 100;
+alter table public.results
+  add column if not exists practical_marks numeric(10, 2) not null default 0;
+alter table public.results
+  add column if not exists practical_total numeric(10, 2) not null default 0;
+alter table public.fee_payments
+  add column if not exists method text not null default 'Bank Challan';
+alter table public.fee_payments
+  add column if not exists reference_no text;
 alter table public.students
   add column if not exists parent_profile_id uuid references public.profiles(id) on delete set null;
 alter table public.students
@@ -296,6 +338,7 @@ create index if not exists payment_verifications_student_id_idx on public.paymen
 create index if not exists alert_logs_student_id_idx on public.alert_logs (student_id);
 create index if not exists staff_attendance_teacher_id_idx on public.staff_attendance (teacher_id);
 create index if not exists staff_payroll_teacher_id_idx on public.staff_payroll (teacher_id);
+create index if not exists exam_schedule_class_id_idx on public.exam_schedule (class_id);
 create index if not exists assignment_submissions_student_id_idx on public.assignment_submissions (student_id);
 
 -- 5. Security-definer helper functions (pinned search_path)
@@ -366,6 +409,7 @@ grant select, insert, update, delete on
   public.alert_logs,
   public.staff_attendance,
   public.staff_payroll,
+  public.exam_schedule,
   public.assignment_submissions,
   public.role_permissions,
   public.permission_audit_logs
@@ -392,6 +436,7 @@ alter table public.payment_verifications enable row level security;
 alter table public.alert_logs enable row level security;
 alter table public.staff_attendance enable row level security;
 alter table public.staff_payroll enable row level security;
+alter table public.exam_schedule enable row level security;
 alter table public.assignment_submissions enable row level security;
 alter table public.role_permissions enable row level security;
 alter table public.permission_audit_logs enable row level security;
@@ -405,7 +450,7 @@ begin
     'profiles', 'classes', 'subjects', 'teachers', 'students',
     'timetable', 'attendance', 'assignments', 'results',
     'queries', 'query_messages', 'announcements', 'fee_payments',
-    'payment_verifications', 'alert_logs', 'staff_attendance', 'staff_payroll',
+    'payment_verifications', 'alert_logs', 'staff_attendance', 'staff_payroll', 'exam_schedule',
     'assignment_submissions', 'role_permissions', 'permission_audit_logs'
   ] loop
     execute format('drop policy if exists "admin all" on public.%I', t);
@@ -767,6 +812,24 @@ create policy "staff_payroll self select"
       select 1 from public.teachers t
       where t.id = staff_payroll.teacher_id
         and t.profile_id = (select auth.uid())
+    )
+  );
+
+-- exam_schedule: teachers manage exam schedule; students & parents read their class exam schedule
+drop policy if exists "exam_schedule teacher all" on public.exam_schedule;
+create policy "exam_schedule teacher all"
+  on public.exam_schedule for all to authenticated
+  using ((select private.my_role()) = 'teacher')
+  with check ((select private.my_role()) = 'teacher');
+
+drop policy if exists "exam_schedule student or parent select" on public.exam_schedule;
+create policy "exam_schedule student or parent select"
+  on public.exam_schedule for select to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.class_id = exam_schedule.class_id
+        and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
     )
   );
 
