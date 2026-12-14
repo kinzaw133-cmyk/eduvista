@@ -387,17 +387,36 @@ export const SAMPLE_STUDENTS = [
 
 export const SAMPLE_TIMETABLE = [
   { id: "tt-1", teacher_id: "tch-1", class_id: "cls-1", subject: "Mathematics", day: "Mon", start_time: "08:30" },
-  { id: "tt-2", teacher_id: "tch-2", class_id: "cls-1", subject: "Science", day: "Tue", start_time: "09:30" },
-  { id: "tt-3", teacher_id: "tch-3", class_id: "cls-1", subject: "English", day: "Wed", start_time: "10:30" },
-  { id: "tt-4", teacher_id: "tch-8", class_id: "cls-2", subject: "Sindhi", day: "Mon", start_time: "09:30" },
-  { id: "tt-5", teacher_id: "tch-1", class_id: "cls-3", subject: "Algebra", day: "Thu", start_time: "11:00" },
+  { id: "tt-2", teacher_id: "tch-1", class_id: "cls-7", subject: "Mathematics", day: "Mon", start_time: "10:30" },
+  { id: "tt-3", teacher_id: "tch-8", class_id: "cls-2", subject: "Sindhi", day: "Mon", start_time: "09:30" },
+  { id: "tt-4", teacher_id: "tch-3", class_id: "cls-5", subject: "English", day: "Mon", start_time: "11:30" },
+  { id: "tt-5", teacher_id: "tch-2", class_id: "cls-1", subject: "Science", day: "Tue", start_time: "09:30" },
   { id: "tt-6", teacher_id: "tch-4", class_id: "cls-4", subject: "Computer Science", day: "Tue", start_time: "10:30" },
-  { id: "tt-7", teacher_id: "tch-7", class_id: "cls-5", subject: "Biology", day: "Wed", start_time: "08:30" },
-  { id: "tt-8", teacher_id: "tch-2", class_id: "cls-5", subject: "Physics", day: "Fri", start_time: "09:30" },
-  { id: "tt-9", teacher_id: "tch-2", class_id: "cls-6", subject: "Physics", day: "Thu", start_time: "08:30" },
-  { id: "tt-10", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry", day: "Fri", start_time: "11:00" },
-  { id: "tt-11", teacher_id: "tch-1", class_id: "cls-7", subject: "Mathematics", day: "Mon", start_time: "10:30" },
-  { id: "tt-12", teacher_id: "tch-7", class_id: "cls-8", subject: "Biology", day: "Tue", start_time: "11:30" },
+  { id: "tt-7", teacher_id: "tch-7", class_id: "cls-8", subject: "Biology", day: "Tue", start_time: "11:30" },
+  { id: "tt-8", teacher_id: "tch-1", class_id: "cls-5", subject: "Mathematics", day: "Tue", start_time: "08:30" },
+  { id: "tt-9", teacher_id: "tch-3", class_id: "cls-1", subject: "English", day: "Wed", start_time: "10:30" },
+  { id: "tt-10", teacher_id: "tch-7", class_id: "cls-5", subject: "Biology", day: "Wed", start_time: "08:30" },
+  { id: "tt-11", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry", day: "Wed", start_time: "09:30" },
+  { id: "tt-12", teacher_id: "tch-1", class_id: "cls-3", subject: "Algebra", day: "Thu", start_time: "11:00" },
+  { id: "tt-13", teacher_id: "tch-2", class_id: "cls-6", subject: "Physics", day: "Thu", start_time: "08:30" },
+  { id: "tt-14", teacher_id: "tch-6", class_id: "cls-3", subject: "Pakistan Studies", day: "Thu", start_time: "09:30" },
+  { id: "tt-15", teacher_id: "tch-2", class_id: "cls-5", subject: "Physics", day: "Fri", start_time: "09:30" },
+  { id: "tt-16", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry", day: "Fri", start_time: "11:00" },
+  { id: "tt-17", teacher_id: "tch-8", class_id: "cls-1", subject: "Sindhi", day: "Fri", start_time: "08:30" },
+  { id: "tt-18", teacher_id: "tch-4", class_id: "cls-6", subject: "Computer Practical", day: "Sat", start_time: "09:00" },
+  { id: "tt-19", teacher_id: "tch-9", class_id: "cls-2", subject: "Sports & Activity", day: "Sat", start_time: "10:30" },
+  { id: "tt-20", teacher_id: "tch-1", class_id: "cls-6", subject: "Mathematics Revision", day: "Sat", start_time: "11:30" },
+];
+
+export const SAMPLE_EXAM_SCHEDULE = [
+  { id: "exm-1", class_id: "cls-1", subject: "Mathematics", exam_name: "Winter Mid-Term 2026", exam_date: "2026-12-16", start_time: "09:00", room: "Hall A", total_marks: 100 },
+  { id: "exm-2", class_id: "cls-1", subject: "Science", exam_name: "Winter Mid-Term 2026", exam_date: "2026-12-18", start_time: "09:00", room: "Hall A", total_marks: 100 },
+  { id: "exm-3", class_id: "cls-1", subject: "English", exam_name: "Winter Mid-Term 2026", exam_date: "2026-12-20", start_time: "09:00", room: "Hall A", total_marks: 100 },
+  { id: "exm-4", class_id: "cls-5", subject: "Physics", exam_name: "BISE Pre-Board 2026", exam_date: "2026-12-16", start_time: "09:00", room: "Science Lab Block", total_marks: 100 },
+  { id: "exm-5", class_id: "cls-5", subject: "Chemistry", exam_name: "BISE Pre-Board 2026", exam_date: "2026-12-18", start_time: "09:00", room: "Science Lab Block", total_marks: 100 },
+  { id: "exm-6", class_id: "cls-6", subject: "Computer Science", exam_name: "BISE Pre-Board 2026", exam_date: "2026-12-17", start_time: "09:00", room: "IT Lab 1", total_marks: 100 },
+  { id: "exm-7", class_id: "cls-7", subject: "Mathematics", exam_name: "HSC Part-I Assessment", exam_date: "2026-12-19", start_time: "09:00", room: "Hall B", total_marks: 100 },
+  { id: "exm-8", class_id: "cls-8", subject: "Biology", exam_name: "HSC Part-II Assessment", exam_date: "2026-12-21", start_time: "09:00", room: "Bio Lab", total_marks: 100 },
 ];
 
 export const SAMPLE_ATTENDANCE = [
@@ -726,6 +745,10 @@ export function getSamplePortalBundle() {
     alertLogs: SAMPLE_ALERT_LOGS,
     staffAttendance: SAMPLE_STAFF_ATTENDANCE,
     staffPayroll: SAMPLE_STAFF_PAYROLL,
+    examSchedule: SAMPLE_EXAM_SCHEDULE.map((e) => ({
+      ...e,
+      classes: { name: classMap.get(e.class_id)?.name ?? "Class" },
+    })),
     submissions: SAMPLE_SUBMISSIONS.map((sub) => ({
       ...sub,
       students: { full_name: studentMap.get(sub.student_id)?.full_name ?? "Student" },

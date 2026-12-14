@@ -203,7 +203,7 @@ export default async function TeacherResultsPage({
                     defaultValue={defaultSubject}
                     required
                     placeholder="Subject"
-                    className="inp !w-44"
+                    className="inp !w-48"
                   />
                   <input
                     name="marks"
@@ -213,9 +213,9 @@ export default async function TeacherResultsPage({
                     required
                     defaultValue={currentMatch ? Number(currentMatch.marks) : ""}
                     placeholder="Obtained"
-                    className="inp !w-24"
+                    className="inp !w-28"
                   />
-                  <span className="text-xs text-slate-400">/</span>
+                  <span className="text-sm font-semibold text-slate-400">/</span>
                   <input
                     name="total"
                     type="number"
@@ -224,7 +224,7 @@ export default async function TeacherResultsPage({
                     required
                     defaultValue={currentMatch ? Number(currentMatch.total) : 100}
                     placeholder="Total"
-                    className="inp !w-20"
+                    className="inp !w-24"
                   />
                   <input
                     name="practical_marks"
@@ -234,7 +234,7 @@ export default async function TeacherResultsPage({
                     defaultValue={0}
                     placeholder="Prac"
                     title="Practical marks (optional)"
-                    className="inp !w-16"
+                    className="inp !w-24"
                   />
                   <input
                     name="practical_total"
@@ -244,9 +244,9 @@ export default async function TeacherResultsPage({
                     defaultValue={0}
                     placeholder="P.Max"
                     title="Practical max marks"
-                    className="inp !w-16"
+                    className="inp !w-24"
                   />
-                  <button type="submit" className="btn px-3.5 py-2 text-xs">
+                  <button type="submit" className="btn">
                     Save score
                   </button>
                 </div>

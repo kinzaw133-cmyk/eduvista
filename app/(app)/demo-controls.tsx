@@ -72,10 +72,10 @@ export function PortalSwitcher({
               key={opt.role}
               type="button"
               onClick={() => switchPortal(opt.role, opt.href)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-[11px] font-semibold transition-all duration-200 ${
+              className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-200 ${
                 active
                   ? "bg-gold text-navy shadow-sm"
-                  : "bg-white/10 text-blue-100/85 hover:bg-white/20 hover:text-white"
+                  : "bg-white/10 text-blue-100/90 hover:bg-white/20 hover:text-white"
               }`}
             >
               {roleIcon(opt.role)}
@@ -89,17 +89,17 @@ export function PortalSwitcher({
         <button
           type="button"
           onClick={() => void handleSignOut()}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/20"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
         >
-          <LogOutIcon className="h-3.5 w-3.5" />
+          <LogOutIcon className="h-4 w-4" />
           <span>Sign out</span>
         </button>
       ) : (
         <Link
           href="/login"
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-[11px] font-semibold text-blue-100 transition hover:bg-white/20 hover:text-white"
+          className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-xs font-semibold text-blue-100 transition hover:bg-white/20 hover:text-white"
         >
-          <LogInIcon className="h-3.5 w-3.5 text-gold" />
+          <LogInIcon className="h-4 w-4 text-gold" />
           <span>{t.portalLogin}</span>
         </Link>
       )}

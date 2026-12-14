@@ -390,7 +390,7 @@ export default async function StudentsGrFeesPage({
 
         <form method="GET" className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="view" value={activeView} />
-          <select name="class" defaultValue={filterClass ?? ""} className="inp !w-40 !py-1.5 !text-xs">
+          <select name="class" defaultValue={filterClass ?? ""} className="inp !w-44">
             <option value="">All Classes</option>
             {cl?.map((c) => (
               <option key={c.id} value={c.id}>
@@ -402,9 +402,9 @@ export default async function StudentsGrFeesPage({
             name="q"
             defaultValue={rawQ ?? ""}
             placeholder="Search GR #, Name, B-Form, WhatsApp..."
-            className="inp !w-60 !py-1.5 !text-xs"
+            className="inp !w-72"
           />
-          <button type="submit" className="btn-secondary !py-1.5 !text-xs">
+          <button type="submit" className="btn-secondary">
             Filter
           </button>
         </form>
@@ -548,18 +548,18 @@ export default async function StudentsGrFeesPage({
                   </td>
 
                   <td className="py-3 align-top">
-                    <ActionForm action={pay} successTitle="Payment recorded" resetOnSuccess className="flex flex-wrap items-center gap-1.5">
+                    <ActionForm action={pay} successTitle="Payment recorded" resetOnSuccess className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="id" value={x.id} />
-                      <input name="amount" type="number" min="1" required placeholder="Rs." className="inp !w-20 !py-1 !text-xs" />
-                      <select name="method" className="inp !w-28 !py-1 !text-xs" defaultValue="Bank Challan">
+                      <input name="amount" type="number" min="1" required placeholder="Rs." className="inp !w-28" />
+                      <select name="method" className="inp !w-36" defaultValue="Bank Challan">
                         <option value="Bank Challan">Bank Challan</option>
                         <option value="JazzCash">JazzCash</option>
                         <option value="Easypaisa">Easypaisa</option>
                         <option value="Raast">Raast</option>
                         <option value="Cash">Cash</option>
                       </select>
-                      <input name="reference_no" placeholder="TID / Ref #" className="inp !w-24 !py-1 !text-xs" />
-                      <button className="btn !rounded-full !px-3 !py-1 !text-xs">Add</button>
+                      <input name="reference_no" placeholder="TID / Ref #" className="inp !w-32" />
+                      <button className="btn !rounded-full">Add</button>
                     </ActionForm>
                   </td>
                 </tr>

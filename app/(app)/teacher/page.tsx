@@ -71,19 +71,25 @@ export default async function TeacherOverviewPage() {
 
           <div className="flex flex-wrap gap-2">
             <Link href="/teacher/attendance" className="btn-lime">
-              <CalendarCheckIcon className="h-3.5 w-3.5" /> Mark Attendance
+              <CalendarCheckIcon className="h-4 w-4" /> Mark Attendance
+            </Link>
+            <Link
+              href="/teacher/schedule"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+            >
+              <ClockIcon className="h-4 w-4" /> Daily Schedule
             </Link>
             <Link
               href="/teacher/assignments"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
             >
-              <ClipboardListIcon className="h-3.5 w-3.5" /> Assignments
+              <ClipboardListIcon className="h-4 w-4" /> Assignments
             </Link>
             <Link
-              href="/teacher/results"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+              href="/exams"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
             >
-              <AwardIcon className="h-3.5 w-3.5" /> Gradebook
+              <AwardIcon className="h-4 w-4" /> Exams &amp; Results
             </Link>
           </div>
         </div>
@@ -150,9 +156,14 @@ export default async function TeacherOverviewPage() {
                 {mySchedule.length ? "My Weekly Teaching Schedule" : "Campus Class Timetable"}
               </h2>
             </div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              {timetableToShow.length} sessions
-            </span>
+            <div className="flex items-center gap-2">
+              <Link href="/teacher/schedule" className="text-xs font-semibold text-brand hover:underline">
+                Full Daily Schedule →
+              </Link>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                {timetableToShow.length} sessions
+              </span>
+            </div>
           </div>
 
           <div className="space-y-2">

@@ -13,6 +13,7 @@ import {
   SAMPLE_ATTENDANCE,
   SAMPLE_AUDIT_LOGS,
   SAMPLE_CLASSES,
+  SAMPLE_EXAM_SCHEDULE,
   SAMPLE_FEE_PAYMENTS,
   SAMPLE_PAYMENT_VERIFICATIONS,
   SAMPLE_PROFILES,
@@ -44,6 +45,7 @@ interface MockStore {
   alert_logs: Row[];
   staff_attendance: Row[];
   staff_payroll: Row[];
+  exam_schedule: Row[];
   assignment_submissions: Row[];
   role_permissions: Row[];
   permission_audit_logs: Row[];
@@ -66,6 +68,7 @@ function createSeedStore(): MockStore {
     alert_logs: SAMPLE_ALERT_LOGS.map((r) => ({ ...r })),
     staff_attendance: SAMPLE_STAFF_ATTENDANCE.map((r) => ({ ...r })),
     staff_payroll: SAMPLE_STAFF_PAYROLL.map((r) => ({ ...r })),
+    exam_schedule: SAMPLE_EXAM_SCHEDULE.map((r) => ({ ...r })),
     assignment_submissions: SAMPLE_SUBMISSIONS.map((r) => ({ ...r })),
     role_permissions: Object.entries(DEFAULT_ROLE_GRANTS).map(([role, grants]) => ({
       role,
@@ -77,11 +80,11 @@ function createSeedStore(): MockStore {
 }
 
 function getStore(): MockStore {
-  const g = globalThis as typeof globalThis & { __eduvistaMockStoreV5?: MockStore };
-  if (!g.__eduvistaMockStoreV5) {
-    g.__eduvistaMockStoreV5 = createSeedStore();
+  const g = globalThis as typeof globalThis & { __eduvistaMockStoreV6?: MockStore };
+  if (!g.__eduvistaMockStoreV6) {
+    g.__eduvistaMockStoreV6 = createSeedStore();
   }
-  return g.__eduvistaMockStoreV5;
+  return g.__eduvistaMockStoreV6;
 }
 
 function withRelations(table: keyof MockStore, row: Row, selectClause: string, store: MockStore): Row {
@@ -92,7 +95,7 @@ function withRelations(table: keyof MockStore, row: Row, selectClause: string, s
       .map((sub) => ({ name: sub.name }));
   }
   if (
-    (table === "students" || table === "assignments" || table === "timetable" || table === "announcements") &&
+    (table === "students" || table === "assignments" || table === "timetable" || table === "announcements" || table === "exam_schedule") &&
     selectClause.includes("classes(")
   ) {
     const cls = store.classes.find((c) => c.id === row.class_id);

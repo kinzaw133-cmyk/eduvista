@@ -150,18 +150,18 @@ export default function HybridLoginPage() {
         <EduVistaLogo variant="light" showTagline />
 
         {/* Auth Method Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1 text-xs font-semibold">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5 text-sm font-semibold">
           <button
             type="button"
             onClick={() => {
               setAuthTab("pin");
               setMsg("");
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl py-2.5 transition ${
               authTab === "pin" ? "bg-navy text-white shadow-sm" : "text-slate-600 hover:text-ink"
             }`}
           >
-            <KeyIcon className="h-3.5 w-3.5" /> GR No + Phone / PIN
+            <KeyIcon className="h-4 w-4" /> GR No + Phone / PIN
           </button>
           <button
             type="button"
@@ -169,11 +169,11 @@ export default function HybridLoginPage() {
               setAuthTab("email");
               setMsg("");
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-xl py-2 transition ${
+            className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl py-2.5 transition ${
               authTab === "email" ? "bg-navy text-white shadow-sm" : "text-slate-600 hover:text-ink"
             }`}
           >
-            <ShieldCheckIcon className="h-3.5 w-3.5" /> Staff / Supabase
+            <ShieldCheckIcon className="h-4 w-4" /> Staff / Supabase
           </button>
         </div>
 
@@ -193,7 +193,7 @@ export default function HybridLoginPage() {
                   key={r}
                   type="button"
                   onClick={() => setPortalRole(r)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold capitalize ring-1 transition ${
+                  className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold capitalize ring-1 transition ${
                     portalRole === r
                       ? "bg-brand text-white ring-brand"
                       : "bg-white text-navy ring-slate-200 hover:bg-blue-50"
@@ -204,7 +204,7 @@ export default function HybridLoginPage() {
               ))}
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               <input
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
@@ -218,9 +218,9 @@ export default function HybridLoginPage() {
                   onChange={(e) => setSecret(e.target.value)}
                   required
                   placeholder="Parent Phone (0300...) or 4-digit PIN"
-                  className="inp pl-9"
+                  className="inp !pl-10"
                 />
-                <PhoneIcon className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <PhoneIcon className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
               </div>
             </div>
 
@@ -304,10 +304,10 @@ export default function HybridLoginPage() {
           <button
             type="button"
             onClick={() => openDirectly("admin")}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-navy transition hover:bg-blue-50 hover:text-brand"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-navy transition hover:bg-blue-50 hover:text-brand"
           >
             <span>Continue directly to Open Admin Dashboard</span>
-            <ArrowUpRightIcon className="h-3.5 w-3.5" />
+            <ArrowUpRightIcon className="h-4 w-4" />
           </button>
           <p className="text-[11px] italic text-slate-400">
             <Link href="/admin" className="hover:underline">

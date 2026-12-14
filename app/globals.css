@@ -14,8 +14,12 @@
 }
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
+
   body {
-    @apply bg-surface text-ink antialiased selection:bg-brand/20 selection:text-navy;
+    @apply bg-surface text-[15px] leading-relaxed text-ink antialiased selection:bg-brand/20 selection:text-navy;
     font-family: "Inter", "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 }
@@ -25,19 +29,19 @@
 }
 
 .inp {
-  @apply w-full rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition-all duration-200 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10;
+  @apply w-full min-h-[46px] rounded-xl border border-slate-200/90 bg-slate-50/70 px-4 py-3 text-[15px] text-ink placeholder:text-slate-400 transition-all duration-200 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10;
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_12px_32px_rgba(37,99,235,0.28)] active:translate-y-0;
+  @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-navy px-5 py-3 text-[15px] font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand hover:shadow-[0_12px_32px_rgba(37,99,235,0.28)] active:translate-y-0;
 }
 
 .btn-lime {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-bold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+  @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-blue-50/50 active:translate-y-0;
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-[15px] font-semibold text-navy shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-blue-50/50 active:translate-y-0;
 }
 
 @media print {

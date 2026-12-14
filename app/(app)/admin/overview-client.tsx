@@ -368,28 +368,40 @@ export function OverviewClient({
                   {t.dashboard.manageStudents}
                 </Link>
                 <Link
+                  href="/exams"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                >
+                  Exams &amp; Results
+                </Link>
+                <Link
+                  href="/teacher/schedule"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                >
+                  Teacher Daily Schedule
+                </Link>
+                <Link
                   href="/bise"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
                 >
                   Sindh BISE Exams
                 </Link>
                 <Link
                   href="/alerts"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
                 >
                   WhatsApp Alerts
                 </Link>
                 <Link
                   href="/admin/staff-compliance"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
                 >
-                  Staff & SEMIS
+                  Staff &amp; SEMIS
                 </Link>
                 <Link
                   href="/admin/permissions"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
                 >
-                  <ShieldCheckIcon className="h-3.5 w-3.5" />
+                  <ShieldCheckIcon className="h-4 w-4" />
                   {t.dashboard.rolesPermissions}
                 </Link>
               </div>

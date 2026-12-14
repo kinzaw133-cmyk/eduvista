@@ -90,14 +90,14 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
-            className={`group flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2 text-sm font-medium transition-all duration-200 ${
+            className={`group flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[15px] font-medium transition-all duration-200 ${
               active
                 ? "bg-brand/30 text-white ring-1 ring-blue-400/40 shadow-[0_0_24px_rgba(37,99,235,0.35)]"
-                : "text-blue-100/75 hover:bg-white/10 hover:text-white"
+                : "text-blue-100/80 hover:bg-white/10 hover:text-white"
             }`}
           >
             <span
-              className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl transition-all duration-200 ${
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-all duration-200 ${
                 active ? "bg-brand text-white shadow-sm" : "bg-white/5 text-blue-200/80 group-hover:bg-white/10"
               }`}
             >

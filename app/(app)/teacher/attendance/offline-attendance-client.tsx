@@ -240,14 +240,14 @@ export function OfflineAttendanceClient({
                 )}
               </div>
 
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 {(["present", "absent", "late"] as const).map((v) => (
                   <button
                     key={v}
                     type="button"
                     disabled={disabled}
                     onClick={() => void markStudent(stu, v)}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition ${
+                    className={`min-h-[40px] rounded-full border px-4 py-2 text-sm font-semibold capitalize transition ${
                       stu.status === v
                         ? "border-navy bg-navy text-white"
                         : "border-slate-200 bg-slate-50 text-slate-700 hover:border-navy hover:bg-navy hover:text-white"

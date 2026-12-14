@@ -221,18 +221,24 @@ export default async function StudentPortalPage() {
               </span>
             )}
             <Link
-              href={`/challan/${me.id}`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+              href="/exams"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
             >
-              <PrinterIcon className="h-3.5 w-3.5" /> 3-Copy Challan
+              <AwardIcon className="h-4 w-4" /> Exams &amp; Results
+            </Link>
+            <Link
+              href={`/challan/${me.id}`}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+            >
+              <PrinterIcon className="h-4 w-4" /> 3-Copy Challan
             </Link>
             <Link
               href={`/certificates/${me.id}?type=bonafide`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 hover:bg-white/25"
             >
-              <FileTextIcon className="h-3.5 w-3.5" /> Bonafide
+              <FileTextIcon className="h-4 w-4" /> Bonafide
             </Link>
-            <PrintButton label={t.reportCard.printReport} className="btn-lime !text-xs print:hidden" />
+            <PrintButton label={t.reportCard.printReport} className="btn-lime print:hidden" />
           </div>
         </div>
       </div>
