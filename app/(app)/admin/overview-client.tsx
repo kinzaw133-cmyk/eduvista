@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { PieChartCard, type PieSlice } from "@/components/pie-chart";
 import {
   ArrowUpRightIcon,
@@ -147,6 +148,7 @@ export function OverviewClient({
   const [showSpotlight, setShowSpotlight] = useState(true);
   const [feePieView, setFeePieView] = useState<"amount" | "students">("amount");
   const [academicPieView, setAcademicPieView] = useState<"grades" | "faculty">("grades");
+  const { t } = useLanguage();
 
   const feeSummary = useMemo(() => {
     const total = students.reduce((sum, s) => sum + Number(s.fee_total ?? 0), 0);
@@ -353,24 +355,42 @@ export function OverviewClient({
           <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div className="space-y-2.5">
               <p className="text-xs font-medium uppercase tracking-widest text-indigo-200/70">
-                Welcome back, {adminName}
+                {t.dashboard.welcomeBack}, {adminName}
               </p>
               <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                Your school is having a <span className="font-serif italic text-gold">great</span> week
+                {t.dashboard.heroHeadline}
               </h1>
               <p className="text-sm text-indigo-100/75">
                 {classes.length} classes active, {students.length} students enrolled, and {assignments.length} assignments scheduled.
               </p>
-              <div className="flex flex-wrap gap-2.5 pt-2">
+              <div className="flex flex-wrap gap-2 pt-2">
                 <Link href="/admin/students" className="btn-lime">
-                  + Manage students
+                  {t.dashboard.manageStudents}
+                </Link>
+                <Link
+                  href="/bise"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                >
+                  Sindh BISE Exams
+                </Link>
+                <Link
+                  href="/alerts"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                >
+                  WhatsApp Alerts
+                </Link>
+                <Link
+                  href="/admin/staff-compliance"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                >
+                  Staff & SEMIS
                 </Link>
                 <Link
                   href="/admin/permissions"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/20 transition hover:bg-white/20"
                 >
                   <ShieldCheckIcon className="h-3.5 w-3.5" />
-                  Roles & permissions
+                  {t.dashboard.rolesPermissions}
                 </Link>
               </div>
             </div>
@@ -527,8 +547,8 @@ export function OverviewClient({
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-ink">Campus Analytics & Pie Charts</h2>
-              <p className="text-xs text-slate-400">Hover or tap any slice to inspect live school breakdowns</p>
+              <h2 className="text-sm font-bold text-ink">{t.dashboard.pieSectionTitle}</h2>
+              <p className="text-xs text-slate-400">{t.dashboard.pieSectionSub}</p>
             </div>
             <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
               {students.length} students · {attendance.length} attendance logs
@@ -537,7 +557,7 @@ export function OverviewClient({
 
           <div className="grid gap-5 md:grid-cols-2">
             <PieChartCard
-              title="Fee Collection Share"
+              title={t.dashboard.feeShare}
               subtitle={feePieView === "amount" ? "Collected vs remaining dues" : "Student fee clearance status"}
               slices={feePieSlices}
               headerRight={
@@ -559,21 +579,21 @@ export function OverviewClient({
             />
 
             <PieChartCard
-              title="Attendance Distribution"
+              title={t.dashboard.attendanceMix}
               subtitle={`${attendance.length} tracked attendance entries`}
               badge={`${attendancePct}% Present`}
               slices={attendancePieSlices}
             />
 
             <PieChartCard
-              title="Enrollment by Class"
+              title={t.dashboard.enrollmentByClass}
               subtitle="Student distribution across grades"
               badge={`${classes.length} classes`}
               slices={classEnrollmentSlices}
             />
 
             <PieChartCard
-              title={academicPieView === "grades" ? "Exam Grade Distribution" : "Faculty by Department"}
+              title={academicPieView === "grades" ? t.dashboard.examGrades : t.dashboard.facultyDept}
               subtitle={
                 academicPieView === "grades"
                   ? `${results.length} graded exam records`

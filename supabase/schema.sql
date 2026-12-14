@@ -19,6 +19,9 @@ create table if not exists public.profiles (
 create table if not exists public.classes (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  level text default 'Primary',
+  bise_board text,
+  bise_group text,
   zoom_link text check (
     zoom_link is null or zoom_link = '' or zoom_link ~ '^https://'
   ),
@@ -36,6 +39,12 @@ create table if not exists public.teachers (
   profile_id uuid unique references public.profiles(id) on delete set null,
   full_name text not null,
   department text,
+  designation text,
+  cnic text,
+  phone text,
+  base_salary numeric(10, 2) not null default 50000 check (base_salary >= 0),
+  allowances numeric(10, 2) not null default 0 check (allowances >= 0),
+  deductions numeric(10, 2) not null default 0 check (deductions >= 0),
   created_at timestamptz not null default now()
 );
 
@@ -43,11 +52,25 @@ create table if not exists public.students (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid unique references public.profiles(id) on delete set null,
   parent_profile_id uuid references public.profiles(id) on delete set null,
+  gr_number text unique,
+  roll_number text,
   full_name text not null,
+  father_name text,
+  gender text not null default 'male' check (gender in ('male', 'female')),
+  date_of_birth date,
+  admission_date date default current_date,
+  b_form text,
+  father_cnic text,
+  whatsapp_number text,
+  portal_pin text not null default '1234',
   class_id uuid references public.classes(id) on delete set null,
+  bise_board text,
+  bise_group text,
+  bise_seat_no text,
   parent_email text,
   fee_total numeric(10, 2) not null default 0 check (fee_total >= 0),
   fee_paid numeric(10, 2) not null default 0 check (fee_paid >= 0),
+  status text not null default 'active' check (status in ('active', 'left')),
   created_at timestamptz not null default now()
 );
 
@@ -81,6 +104,10 @@ create table if not exists public.results (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references public.students(id) on delete cascade,
   subject text not null,
+  theory_marks numeric(10, 2) not null default 0 check (theory_marks >= 0),
+  theory_total numeric(10, 2) not null default 100 check (theory_total >= 0),
+  practical_marks numeric(10, 2) not null default 0 check (practical_marks >= 0),
+  practical_total numeric(10, 2) not null default 0 check (practical_total >= 0),
   marks numeric(10, 2) not null check (marks >= 0),
   total numeric(10, 2) not null default 100 check (total > 0 and marks <= total)
 );
@@ -137,8 +164,55 @@ create table if not exists public.fee_payments (
   student_id uuid not null references public.students(id) on delete cascade,
   amount numeric(10, 2) not null check (amount > 0),
   receipt_no text not null,
+  method text not null default 'Bank Challan',
+  reference_no text,
   note text,
   paid_at timestamptz not null default now()
+);
+
+create table if not exists public.payment_verifications (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students(id) on delete cascade,
+  amount numeric(10, 2) not null check (amount > 0),
+  method text not null check (method in ('JazzCash', 'Easypaisa', 'Raast', 'Bank Transfer')),
+  reference_no text not null,
+  sender_account text,
+  note text,
+  status text not null default 'pending' check (status in ('pending', 'verified', 'rejected')),
+  submitted_at timestamptz not null default now()
+);
+
+create table if not exists public.alert_logs (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid references public.students(id) on delete set null,
+  recipient_name text not null,
+  phone text not null,
+  channel text not null default 'whatsapp' check (channel in ('whatsapp', 'sms')),
+  alert_type text not null,
+  language text not null default 'en' check (language in ('en', 'ur', 'sd')),
+  message text not null,
+  status text not null default 'sent',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.staff_attendance (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers(id) on delete cascade,
+  date date not null default current_date,
+  status text not null check (status in ('present', 'absent', 'late', 'leave')),
+  unique (teacher_id, date)
+);
+
+create table if not exists public.staff_payroll (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers(id) on delete cascade,
+  month text not null,
+  base_salary numeric(10, 2) not null default 0 check (base_salary >= 0),
+  allowances numeric(10, 2) not null default 0 check (allowances >= 0),
+  deductions numeric(10, 2) not null default 0 check (deductions >= 0),
+  status text not null default 'pending' check (status in ('pending', 'paid')),
+  paid_at timestamptz,
+  unique (teacher_id, month)
 );
 
 create table if not exists public.assignment_submissions (
@@ -168,6 +242,34 @@ create table if not exists public.permission_audit_logs (
 -- Upgrade columns safely if tables existed from an earlier run
 alter table public.students
   add column if not exists parent_profile_id uuid references public.profiles(id) on delete set null;
+alter table public.students
+  add column if not exists gr_number text;
+alter table public.students
+  add column if not exists roll_number text;
+alter table public.students
+  add column if not exists father_name text;
+alter table public.students
+  add column if not exists gender text not null default 'male';
+alter table public.students
+  add column if not exists date_of_birth date;
+alter table public.students
+  add column if not exists admission_date date;
+alter table public.students
+  add column if not exists b_form text;
+alter table public.students
+  add column if not exists father_cnic text;
+alter table public.students
+  add column if not exists whatsapp_number text;
+alter table public.students
+  add column if not exists portal_pin text not null default '1234';
+alter table public.students
+  add column if not exists bise_board text;
+alter table public.students
+  add column if not exists bise_group text;
+alter table public.students
+  add column if not exists bise_seat_no text;
+alter table public.students
+  add column if not exists status text not null default 'active';
 alter table public.queries
   add column if not exists author_name text not null default '';
 alter table public.queries
@@ -179,6 +281,7 @@ create index if not exists teachers_profile_id_idx on public.teachers (profile_i
 create index if not exists students_profile_id_idx on public.students (profile_id);
 create index if not exists students_parent_profile_id_idx on public.students (parent_profile_id);
 create index if not exists students_class_id_idx on public.students (class_id);
+create index if not exists students_gr_number_idx on public.students (gr_number);
 create index if not exists timetable_teacher_id_idx on public.timetable (teacher_id);
 create index if not exists timetable_class_id_idx on public.timetable (class_id);
 create index if not exists assignments_class_id_idx on public.assignments (class_id);
@@ -189,6 +292,10 @@ create index if not exists query_messages_thread_id_idx on public.query_messages
 create index if not exists announcements_class_id_idx on public.announcements (class_id);
 create index if not exists announcements_author_id_idx on public.announcements (author_id);
 create index if not exists fee_payments_student_id_idx on public.fee_payments (student_id);
+create index if not exists payment_verifications_student_id_idx on public.payment_verifications (student_id);
+create index if not exists alert_logs_student_id_idx on public.alert_logs (student_id);
+create index if not exists staff_attendance_teacher_id_idx on public.staff_attendance (teacher_id);
+create index if not exists staff_payroll_teacher_id_idx on public.staff_payroll (teacher_id);
 create index if not exists assignment_submissions_student_id_idx on public.assignment_submissions (student_id);
 
 -- 5. Security-definer helper functions (pinned search_path)
@@ -255,6 +362,10 @@ grant select, insert, update, delete on
   public.query_messages,
   public.announcements,
   public.fee_payments,
+  public.payment_verifications,
+  public.alert_logs,
+  public.staff_attendance,
+  public.staff_payroll,
   public.assignment_submissions,
   public.role_permissions,
   public.permission_audit_logs
@@ -277,6 +388,10 @@ alter table public.queries enable row level security;
 alter table public.query_messages enable row level security;
 alter table public.announcements enable row level security;
 alter table public.fee_payments enable row level security;
+alter table public.payment_verifications enable row level security;
+alter table public.alert_logs enable row level security;
+alter table public.staff_attendance enable row level security;
+alter table public.staff_payroll enable row level security;
 alter table public.assignment_submissions enable row level security;
 alter table public.role_permissions enable row level security;
 alter table public.permission_audit_logs enable row level security;
@@ -290,6 +405,7 @@ begin
     'profiles', 'classes', 'subjects', 'teachers', 'students',
     'timetable', 'attendance', 'assignments', 'results',
     'queries', 'query_messages', 'announcements', 'fee_payments',
+    'payment_verifications', 'alert_logs', 'staff_attendance', 'staff_payroll',
     'assignment_submissions', 'role_permissions', 'permission_audit_logs'
   ] loop
     execute format('drop policy if exists "admin all" on public.%I', t);
@@ -594,6 +710,63 @@ create policy "fee_payments student or parent select"
       select 1 from public.students s
       where s.id = fee_payments.student_id
         and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+    )
+  );
+
+-- payment_verifications: students/parents can view & submit their own payment proofs
+drop policy if exists "payment_verifications student or parent select" on public.payment_verifications;
+create policy "payment_verifications student or parent select"
+  on public.payment_verifications for select to authenticated
+  using (
+    exists (
+      select 1 from public.students s
+      where s.id = payment_verifications.student_id
+        and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+    )
+  );
+
+drop policy if exists "payment_verifications student or parent insert" on public.payment_verifications;
+create policy "payment_verifications student or parent insert"
+  on public.payment_verifications for insert to authenticated
+  with check (
+    exists (
+      select 1 from public.students s
+      where s.id = payment_verifications.student_id
+        and (s.profile_id = (select auth.uid()) or s.parent_profile_id = (select auth.uid()))
+    )
+  );
+
+-- alert_logs: teachers can view/insert alert logs
+drop policy if exists "alert_logs teacher select" on public.alert_logs;
+create policy "alert_logs teacher select"
+  on public.alert_logs for select to authenticated
+  using ((select private.my_role()) = 'teacher');
+
+drop policy if exists "alert_logs teacher insert" on public.alert_logs;
+create policy "alert_logs teacher insert"
+  on public.alert_logs for insert to authenticated
+  with check ((select private.my_role()) = 'teacher');
+
+-- staff_attendance & staff_payroll: teachers can read their own records
+drop policy if exists "staff_attendance self select" on public.staff_attendance;
+create policy "staff_attendance self select"
+  on public.staff_attendance for select to authenticated
+  using (
+    exists (
+      select 1 from public.teachers t
+      where t.id = staff_attendance.teacher_id
+        and t.profile_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "staff_payroll self select" on public.staff_payroll;
+create policy "staff_payroll self select"
+  on public.staff_payroll for select to authenticated
+  using (
+    exists (
+      select 1 from public.teachers t
+      where t.id = staff_payroll.teacher_id
+        and t.profile_id = (select auth.uid())
     )
   );
 

@@ -1,0 +1,16 @@
+{
+  "name": "EduVista Sindh School System",
+  "short_name": "EduVista",
+  "description": "Sindh School Management Portal with GR Register, BISE, Challans, WhatsApp Alerts & Offline Attendance",
+  "start_url": "/admin",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#0B1F44",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 export const DEMO_ROLE_COOKIE = "eduvista_demo_role";
 export const DEMO_NAME_COOKIE = "eduvista_demo_name";
+export const DEMO_STUDENT_ID_COOKIE = "eduvista_student_id";
 
 export type DemoRole = "admin" | "teacher" | "student" | "parent";
 
@@ -12,7 +13,7 @@ export const DEMO_DEFAULT_NAMES: Record<DemoRole, string> = {
   parent: "Demo Parent",
 };
 
-/** Normalizes a cookie or input string into a valid EduVista demo role. */
+/** Normalizes a cookie or input string into a valid EduVista portal role. */
 export function normalizeDemoRole(value?: string | null): DemoRole {
   return DEMO_ROLES.includes(value as DemoRole) ? (value as DemoRole) : "admin";
 }

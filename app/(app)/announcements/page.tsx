@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
+import { LANG_COOKIE, normalizeLanguage, TRANSLATIONS } from "@/lib/i18n";
 import { ActionForm } from "@/components/action-form";
 import { BookOpenIcon, MegaphoneIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { getSamplePortalBundle } from "@/lib/sample-data";
@@ -13,6 +15,9 @@ const AUDIENCE_BADGE: Record<string, string> = {
 
 export default async function AnnouncementsPage() {
   const { s, p } = await requireRole();
+  const cookieStore = await cookies();
+  const lang = normalizeLanguage(cookieStore.get(LANG_COOKIE)?.value);
+  const t = TRANSLATIONS[lang];
   const [annRes, clRes] = await Promise.all([
     s.from("announcements").select("*, classes(name)").order("created_at", { ascending: false }),
     s.from("classes").select("id, name").order("name"),
@@ -81,7 +86,7 @@ export default async function AnnouncementsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Notice Board & Announcements</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">{t.announcements.title}</h1>
           <p className="text-xs text-slate-500">
             {tableUnavailable
               ? "Previewing sample notices. Run supabase/schema.sql in Supabase SQL Editor to persist live announcements."
@@ -93,7 +98,7 @@ export default async function AnnouncementsPage() {
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
           <MegaphoneIcon className="h-4 w-4 text-brand" />
-          {visible.length} notices visible
+          {visible.length} {t.announcements.visible}
         </span>
       </div>
 
@@ -106,7 +111,7 @@ export default async function AnnouncementsPage() {
         >
           <div className="flex items-center gap-2">
             <MegaphoneIcon className="h-4 w-4 text-brand" />
-            <h2 className="text-sm font-bold text-ink">Post New Notice</h2>
+            <h2 className="text-sm font-bold text-ink">{t.announcements.postNew}</h2>
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
@@ -136,7 +141,7 @@ export default async function AnnouncementsPage() {
               className="inp flex-1"
             />
             <button type="submit" className="btn shrink-0">
-              <PlusIcon className="h-4 w-4" /> Publish Notice
+              <PlusIcon className="h-4 w-4" /> {t.announcements.publish}
             </button>
           </div>
         </ActionForm>
@@ -180,7 +185,9 @@ export default async function AnnouncementsPage() {
               </div>
 
               <div className="flex items-center justify-between border-t border-slate-100 pt-2.5 text-xs text-slate-500">
-                <span>Posted by {item.author_name || "School Office"}</span>
+                <span>
+                  {t.announcements.postedBy} {item.author_name || "School Office"}
+                </span>
 
                 {canDelete && (
                   <ActionForm

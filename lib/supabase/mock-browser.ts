@@ -1,4 +1,9 @@
-import { DEMO_NAME_COOKIE, DEMO_ROLE_COOKIE, type DemoRole } from "./config";
+import {
+  DEMO_NAME_COOKIE,
+  DEMO_ROLE_COOKIE,
+  DEMO_STUDENT_ID_COOKIE,
+  type DemoRole,
+} from "./config";
 
 export const MIN_PASSWORD_LENGTH = 6;
 
@@ -18,8 +23,8 @@ function inferRoleFromEmail(email: string): DemoRole {
   return "admin";
 }
 
-/** Writes only the active demo role/name cookies; never stores passwords in credentials or storage. */
-export function setDemoSessionCookies(role: DemoRole, fullName?: string) {
+/** Writes active portal session cookies in the browser. */
+export function setDemoSessionCookies(role: DemoRole, fullName?: string, studentId?: string) {
   const maxAge = 60 * 60 * 24 * 7;
   document.cookie = `${DEMO_ROLE_COOKIE}=${encodeURIComponent(role)}; path=/; max-age=${maxAge}; SameSite=Lax`;
   if (fullName?.trim()) {
@@ -27,12 +32,18 @@ export function setDemoSessionCookies(role: DemoRole, fullName?: string) {
   } else {
     document.cookie = `${DEMO_NAME_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
   }
+  if (studentId?.trim()) {
+    document.cookie = `${DEMO_STUDENT_ID_COOKIE}=${encodeURIComponent(studentId.trim())}; path=/; max-age=${maxAge}; SameSite=Lax`;
+  } else {
+    document.cookie = `${DEMO_STUDENT_ID_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+  }
 }
 
-/** Clears demo session cookies in the browser. */
+/** Clears portal session cookies in the browser. */
 export function clearDemoSessionCookies() {
   document.cookie = `${DEMO_ROLE_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
   document.cookie = `${DEMO_NAME_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+  document.cookie = `${DEMO_STUDENT_ID_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
 }
 
 /** Lightweight browser-side Supabase auth mock used when Supabase env vars are not set. */

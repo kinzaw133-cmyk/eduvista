@@ -16,6 +16,7 @@
 @layer base {
   body {
     @apply bg-surface text-ink antialiased selection:bg-brand/20 selection:text-navy;
+    font-family: "Inter", "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
 }
 

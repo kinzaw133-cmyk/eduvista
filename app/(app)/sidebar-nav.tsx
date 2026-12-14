@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLanguage } from "@/components/language-provider";
 import {
   AwardIcon,
   BookOpenIcon,
+  BuildingIcon,
   CalendarCheckIcon,
   ClipboardListIcon,
   ClockIcon,
+  FileTextIcon,
   GraduationCapIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
   MessageSquareIcon,
   ShieldCheckIcon,
+  SmartphoneIcon,
   UsersIcon,
 } from "@/components/icons";
 
@@ -25,6 +29,9 @@ export interface NavItem {
     | "students"
     | "classes"
     | "timetable"
+    | "bise"
+    | "staff"
+    | "alerts"
     | "permissions"
     | "attendance"
     | "assignments"
@@ -46,6 +53,12 @@ function renderIcon(icon: NavItem["icon"]) {
       return <BookOpenIcon className={cls} />;
     case "timetable":
       return <ClockIcon className={cls} />;
+    case "bise":
+      return <FileTextIcon className={cls} />;
+    case "staff":
+      return <BuildingIcon className={cls} />;
+    case "alerts":
+      return <SmartphoneIcon className={cls} />;
     case "permissions":
       return <ShieldCheckIcon className={cls} />;
     case "attendance":
@@ -63,6 +76,7 @@ function renderIcon(icon: NavItem["icon"]) {
 
 export function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
     <nav className="flex gap-1.5 overflow-x-auto lg:flex-col lg:space-y-1 lg:overflow-visible">
@@ -71,24 +85,25 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           item.href === "/admin" || item.href === "/teacher"
             ? pathname === item.href
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const translatedLabel = t.nav[item.href] ?? item.label;
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`group flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+            className={`group flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2 text-sm font-medium transition-all duration-200 ${
               active
                 ? "bg-brand/30 text-white ring-1 ring-blue-400/40 shadow-[0_0_24px_rgba(37,99,235,0.35)]"
                 : "text-blue-100/75 hover:bg-white/10 hover:text-white"
             }`}
           >
             <span
-              className={`grid h-7 w-7 place-items-center rounded-xl transition-all duration-200 ${
+              className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl transition-all duration-200 ${
                 active ? "bg-brand text-white shadow-sm" : "bg-white/5 text-blue-200/80 group-hover:bg-white/10"
               }`}
             >
               {renderIcon(item.icon)}
             </span>
-            <span>{item.label}</span>
+            <span className="truncate">{translatedLabel}</span>
           </Link>
         );
       })}

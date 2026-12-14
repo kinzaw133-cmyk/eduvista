@@ -7,11 +7,12 @@ import { getSamplePortalBundle, SAMPLE_SUBJECTS } from "@/lib/sample-data";
 
 function computeGrade(marks: number, total: number): { letter: string; pct: number; tone: string } {
   const pct = total > 0 ? Math.round((marks / total) * 100) : 0;
-  if (pct >= 90) return { letter: "A+", pct, tone: "bg-emerald-50 text-emerald-700" };
-  if (pct >= 80) return { letter: "A", pct, tone: "bg-blue-50 text-brand" };
-  if (pct >= 70) return { letter: "B", pct, tone: "bg-indigo-50 text-indigo-700" };
-  if (pct >= 60) return { letter: "C", pct, tone: "bg-amber-50 text-amber-700" };
-  if (pct >= 50) return { letter: "D", pct, tone: "bg-orange-50 text-orange-700" };
+  if (pct >= 80) return { letter: "A-1", pct, tone: "bg-emerald-50 text-emerald-700" };
+  if (pct >= 70) return { letter: "A", pct, tone: "bg-blue-50 text-brand" };
+  if (pct >= 60) return { letter: "B", pct, tone: "bg-indigo-50 text-indigo-700" };
+  if (pct >= 50) return { letter: "C", pct, tone: "bg-amber-50 text-amber-700" };
+  if (pct >= 40) return { letter: "D", pct, tone: "bg-orange-50 text-orange-700" };
+  if (pct >= 33) return { letter: "E", pct, tone: "bg-slate-100 text-slate-700" };
   return { letter: "F", pct, tone: "bg-rose-50 text-rose-700" };
 }
 
@@ -65,12 +66,30 @@ export default async function TeacherResultsPage({
     const subject = String(f.get("subject") ?? "").trim();
     const total = Math.max(1, Number(f.get("total") ?? 100));
     const marks = Math.max(0, Math.min(Number(f.get("marks") ?? 0), total));
+    const practicalTotal = Math.max(0, Number(f.get("practical_total") ?? 0));
+    const practicalMarks = Math.max(0, Math.min(Number(f.get("practical_marks") ?? 0), practicalTotal));
     if (!studentId || !subject || Number.isNaN(marks) || Number.isNaN(total)) return;
+
+    const theoryTotal = Math.max(0, total - practicalTotal);
+    const theoryMarks = Math.max(0, marks - practicalMarks);
 
     await s
       .from("results")
-      .upsert({ student_id: studentId, subject, marks, total }, { onConflict: "student_id,subject" });
+      .upsert(
+        {
+          student_id: studentId,
+          subject,
+          theory_marks: theoryMarks,
+          theory_total: theoryTotal,
+          practical_marks: practicalMarks,
+          practical_total: practicalTotal,
+          marks,
+          total,
+        },
+        { onConflict: "student_id,subject" }
+      );
     revalidatePath("/admin");
+    revalidatePath("/bise");
     revalidatePath("/teacher/results");
     revalidatePath("/student");
   }
@@ -193,7 +212,7 @@ export default async function TeacherResultsPage({
                     step="0.5"
                     required
                     defaultValue={currentMatch ? Number(currentMatch.marks) : ""}
-                    placeholder="Marks"
+                    placeholder="Obtained"
                     className="inp !w-24"
                   />
                   <span className="text-xs text-slate-400">/</span>
@@ -205,7 +224,27 @@ export default async function TeacherResultsPage({
                     required
                     defaultValue={currentMatch ? Number(currentMatch.total) : 100}
                     placeholder="Total"
-                    className="inp !w-24"
+                    className="inp !w-20"
+                  />
+                  <input
+                    name="practical_marks"
+                    type="number"
+                    min={0}
+                    step="1"
+                    defaultValue={0}
+                    placeholder="Prac"
+                    title="Practical marks (optional)"
+                    className="inp !w-16"
+                  />
+                  <input
+                    name="practical_total"
+                    type="number"
+                    min={0}
+                    step="1"
+                    defaultValue={0}
+                    placeholder="P.Max"
+                    title="Practical max marks"
+                    className="inp !w-16"
                   />
                   <button type="submit" className="btn px-3.5 py-2 text-xs">
                     Save score

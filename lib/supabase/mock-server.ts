@@ -7,14 +7,18 @@ import {
 } from "./config";
 import {
   DEFAULT_ROLE_GRANTS,
+  SAMPLE_ALERT_LOGS,
   SAMPLE_ANNOUNCEMENTS,
   SAMPLE_ASSIGNMENTS,
   SAMPLE_ATTENDANCE,
   SAMPLE_AUDIT_LOGS,
   SAMPLE_CLASSES,
   SAMPLE_FEE_PAYMENTS,
+  SAMPLE_PAYMENT_VERIFICATIONS,
   SAMPLE_PROFILES,
   SAMPLE_RESULTS,
+  SAMPLE_STAFF_ATTENDANCE,
+  SAMPLE_STAFF_PAYROLL,
   SAMPLE_STUDENTS,
   SAMPLE_SUBJECTS,
   SAMPLE_SUBMISSIONS,
@@ -36,6 +40,10 @@ interface MockStore {
   results: Row[];
   announcements: Row[];
   fee_payments: Row[];
+  payment_verifications: Row[];
+  alert_logs: Row[];
+  staff_attendance: Row[];
+  staff_payroll: Row[];
   assignment_submissions: Row[];
   role_permissions: Row[];
   permission_audit_logs: Row[];
@@ -54,6 +62,10 @@ function createSeedStore(): MockStore {
     results: SAMPLE_RESULTS.map((r) => ({ ...r })),
     announcements: SAMPLE_ANNOUNCEMENTS.map((r) => ({ ...r })),
     fee_payments: SAMPLE_FEE_PAYMENTS.map((r) => ({ ...r })),
+    payment_verifications: SAMPLE_PAYMENT_VERIFICATIONS.map((r) => ({ ...r })),
+    alert_logs: SAMPLE_ALERT_LOGS.map((r) => ({ ...r })),
+    staff_attendance: SAMPLE_STAFF_ATTENDANCE.map((r) => ({ ...r })),
+    staff_payroll: SAMPLE_STAFF_PAYROLL.map((r) => ({ ...r })),
     assignment_submissions: SAMPLE_SUBMISSIONS.map((r) => ({ ...r })),
     role_permissions: Object.entries(DEFAULT_ROLE_GRANTS).map(([role, grants]) => ({
       role,
@@ -65,11 +77,11 @@ function createSeedStore(): MockStore {
 }
 
 function getStore(): MockStore {
-  const g = globalThis as typeof globalThis & { __eduvistaMockStoreV4?: MockStore };
-  if (!g.__eduvistaMockStoreV4) {
-    g.__eduvistaMockStoreV4 = createSeedStore();
+  const g = globalThis as typeof globalThis & { __eduvistaMockStoreV5?: MockStore };
+  if (!g.__eduvistaMockStoreV5) {
+    g.__eduvistaMockStoreV5 = createSeedStore();
   }
-  return g.__eduvistaMockStoreV4;
+  return g.__eduvistaMockStoreV5;
 }
 
 function withRelations(table: keyof MockStore, row: Row, selectClause: string, store: MockStore): Row {
@@ -84,15 +96,22 @@ function withRelations(table: keyof MockStore, row: Row, selectClause: string, s
     selectClause.includes("classes(")
   ) {
     const cls = store.classes.find((c) => c.id === row.class_id);
-    copy.classes = cls ? { name: cls.name, zoom_link: cls.zoom_link } : null;
+    copy.classes = cls
+      ? { name: cls.name, zoom_link: cls.zoom_link, bise_board: cls.bise_board, bise_group: cls.bise_group }
+      : null;
   }
-  if (table === "timetable" && selectClause.includes("teachers(")) {
+  if ((table === "timetable" || table === "staff_attendance" || table === "staff_payroll") && selectClause.includes("teachers(")) {
     const tch = store.teachers.find((t) => t.id === row.teacher_id);
-    copy.teachers = tch ? { full_name: tch.full_name } : null;
+    copy.teachers = tch ? { full_name: tch.full_name, department: tch.department, designation: tch.designation } : null;
   }
-  if ((table === "assignment_submissions" || table === "results" || table === "fee_payments") && selectClause.includes("students(")) {
+  if (
+    (table === "assignment_submissions" || table === "results" || table === "fee_payments" || table === "payment_verifications") &&
+    selectClause.includes("students(")
+  ) {
     const stu = store.students.find((s) => s.id === row.student_id);
-    copy.students = stu ? { full_name: stu.full_name, class_id: stu.class_id } : null;
+    copy.students = stu
+      ? { full_name: stu.full_name, gr_number: stu.gr_number, class_id: stu.class_id }
+      : null;
   }
   if (table === "assignment_submissions" && selectClause.includes("assignments(")) {
     const asg = store.assignments.find((a) => a.id === row.assignment_id);
@@ -225,18 +244,28 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
         if (key === "students") {
           record.fee_total = Number(record.fee_total ?? 0);
           record.fee_paid = Number(record.fee_paid ?? 0);
+          if (!record.gr_number) {
+            record.gr_number = `GR-${1001 + rows.length}`;
+          }
+          if (!record.portal_pin) {
+            record.portal_pin = "1234";
+          }
+          if (!record.status) {
+            record.status = "active";
+          }
         }
-        if (key === "announcements" && !record.created_at) {
+        if ((key === "announcements" || key === "alert_logs" || key === "permission_audit_logs") && !record.created_at) {
           record.created_at = new Date().toISOString();
         }
         if (key === "fee_payments" && !record.paid_at) {
           record.paid_at = new Date().toISOString();
         }
+        if (key === "payment_verifications" && !record.submitted_at) {
+          record.submitted_at = new Date().toISOString();
+          record.status = record.status || "pending";
+        }
         if (key === "assignment_submissions" && !record.submitted_at) {
           record.submitted_at = new Date().toISOString();
-        }
-        if (key === "permission_audit_logs" && !record.created_at) {
-          record.created_at = new Date().toISOString();
         }
         rows.push(record);
         return record;
@@ -311,7 +340,7 @@ class MockQueryBuilder implements PromiseLike<{ data: any; error: null }> {
   }
 }
 
-/** Lightweight server-side Supabase mock backed by session cookies and global in-memory seed data. */
+/** Server-side portal store backed by cookies and in-memory seed data when Supabase is absent/offline. */
 export async function createMockServerClient() {
   const cookieStore = await cookies();
   const roleCookie = cookieStore.get(DEMO_ROLE_COOKIE)?.value;

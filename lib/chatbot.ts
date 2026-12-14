@@ -61,8 +61,8 @@ export async function generateChatbotReply({
     return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, announcements, or timetables.`;
   }
 
-  if (hasAny(q, ["sign out", "logout", "login", "switch role", "password", "portal"])) {
-    return "No login or password is required. You can switch between Admin, Teacher, Student, and Parent portals anytime using the Portal Switcher at the bottom of the left sidebar.";
+  if (hasAny(q, ["sign out", "logout", "login", "switch role", "password", "portal", "gr", "pin"])) {
+    return "EduVista supports Hybrid Access: open portals directly via the sidebar Switch Portal buttons, or sign in via /login using GR Number + Parent Phone/PIN (e.g. GR-1001 / 1234) or Staff Email (Supabase Auth).";
   }
 
   if (hasAny(q, ["announcement", "notice", "news", "holiday", "ptm", "circular", "event"])) {

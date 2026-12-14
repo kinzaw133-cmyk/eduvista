@@ -1,8 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import type { DemoRole } from "@/lib/supabase/config";
-import { setDemoSessionCookies } from "@/lib/supabase/mock-browser";
-import { BookOpenIcon, GraduationCapIcon, ShieldCheckIcon, UsersIcon } from "@/components/icons";
+import { clearDemoSessionCookies, setDemoSessionCookies } from "@/lib/supabase/mock-browser";
+import { useLanguage } from "@/components/language-provider";
+import {
+  BookOpenIcon,
+  GraduationCapIcon,
+  LogInIcon,
+  LogOutIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from "@/components/icons";
 
 const PORTAL_OPTIONS: Array<{ role: DemoRole; label: string; href: string }> = [
   { role: "admin", label: "Admin", href: "/admin" },
@@ -25,16 +34,35 @@ function roleIcon(role: DemoRole) {
   }
 }
 
-export function PortalSwitcher({ currentRole }: { currentRole: DemoRole }) {
+export function PortalSwitcher({
+  currentRole,
+  authMode = "hybrid",
+  serverSignOut,
+}: {
+  currentRole: DemoRole;
+  authMode?: "supabase" | "hybrid";
+  serverSignOut?: () => Promise<void>;
+}) {
+  const { t } = useLanguage();
+
   function switchPortal(role: DemoRole, href: string) {
     setDemoSessionCookies(role);
     window.location.assign(href);
   }
 
+  async function handleSignOut() {
+    clearDemoSessionCookies();
+    if (serverSignOut) {
+      await serverSignOut();
+    } else {
+      window.location.assign("/login");
+    }
+  }
+
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-indigo-200/60">
-        Switch Portal
+        {t.switchPortal}
       </p>
       <div className="grid grid-cols-2 gap-1.5">
         {PORTAL_OPTIONS.map((opt) => {
@@ -56,6 +84,25 @@ export function PortalSwitcher({ currentRole }: { currentRole: DemoRole }) {
           );
         })}
       </div>
+
+      {authMode === "supabase" ? (
+        <button
+          type="button"
+          onClick={() => void handleSignOut()}
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/20"
+        >
+          <LogOutIcon className="h-3.5 w-3.5" />
+          <span>Sign out</span>
+        </button>
+      ) : (
+        <Link
+          href="/login"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-[11px] font-semibold text-blue-100 transition hover:bg-white/20 hover:text-white"
+        >
+          <LogInIcon className="h-3.5 w-3.5 text-gold" />
+          <span>{t.portalLogin}</span>
+        </Link>
+      )}
     </div>
   );
 }

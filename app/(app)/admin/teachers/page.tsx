@@ -21,10 +21,15 @@ export default async function Page() {
     await s.from("teachers").insert({
       full_name: f.get("name"),
       department: f.get("department"),
+      designation: String(f.get("designation") ?? "").trim() || null,
+      cnic: String(f.get("cnic") ?? "").trim() || null,
+      phone: String(f.get("phone") ?? "").trim() || null,
+      base_salary: Number(f.get("base_salary") || 50000),
       profile_id: profileId || null,
     });
     revalidatePath("/admin");
     revalidatePath("/admin/teachers");
+    revalidatePath("/admin/staff-compliance");
     revalidatePath("/teacher");
   }
 
@@ -61,9 +66,13 @@ export default async function Page() {
         </span>
       </div>
 
-      <ActionForm action={add} successTitle="Teacher added" resetOnSuccess className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <ActionForm action={add} successTitle="Teacher added" resetOnSuccess className="card grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input name="name" required placeholder="Full name" className="inp" />
         <input name="department" placeholder="Department (e.g. Mathematics)" className="inp" />
+        <input name="designation" placeholder="Designation (e.g. Lecturer)" className="inp" />
+        <input name="cnic" placeholder="CNIC (42201-xxxxxxx-x)" className="inp" />
+        <input name="phone" placeholder="Phone (0300...)" className="inp" />
+        <input name="base_salary" type="number" min="0" defaultValue="55000" placeholder="Monthly Salary (Rs.)" className="inp" />
         <select name="profile_id" className="inp" defaultValue="">
           <option value="">Assign portal profile (optional)</option>
           {teacherProfiles.map((pr) => (
