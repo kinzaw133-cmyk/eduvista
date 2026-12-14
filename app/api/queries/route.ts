@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sb } from "@/lib/supabase/server";
+import { getActivePortal } from "@/lib/auth";
 import { generateChatbotReply } from "@/lib/chatbot";
 import {
   createQueryThread,
@@ -12,23 +12,12 @@ import {
 } from "@/lib/queries-store";
 
 async function getCaller() {
-  const s = await sb();
-  const {
-    data: { user },
-  } = await s.auth.getUser();
-  if (!user) return null;
-
-  const { data: profile } = await s
-    .from("profiles")
-    .select("full_name, role")
-    .eq("id", user.id)
-    .single();
-
+  const { s, p } = await getActivePortal();
   return {
     s,
-    id: user.id,
-    name: profile?.full_name || user.email || "EduVista User",
-    role: profile?.role || "student",
+    id: p.id,
+    name: p.full_name,
+    role: p.role,
   };
 }
 
@@ -41,7 +30,6 @@ function errorResponse(err: unknown) {
 
 export async function GET() {
   const caller = await getCaller();
-  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
     const threads = await listQueriesForUser(caller.s, caller.id, caller.role);
@@ -53,7 +41,6 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const caller = await getCaller();
-  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {
@@ -151,7 +138,6 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   const caller = await getCaller();
-  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json().catch(() => null);
   const threadId = String(body?.threadId ?? "").trim();
@@ -176,7 +162,6 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   const caller = await getCaller();
-  if (!caller) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json().catch(() => null);
   const threadId = String(body?.threadId ?? "").trim();

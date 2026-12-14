@@ -70,6 +70,7 @@ export default async function TeacherResultsPage({
     await s
       .from("results")
       .upsert({ student_id: studentId, subject, marks, total }, { onConflict: "student_id,subject" });
+    revalidatePath("/admin");
     revalidatePath("/teacher/results");
     revalidatePath("/student");
   }
@@ -80,6 +81,7 @@ export default async function TeacherResultsPage({
     const id = String(f.get("id") ?? "");
     if (!id) return;
     await s.from("results").delete().eq("id", id);
+    revalidatePath("/admin");
     revalidatePath("/teacher/results");
     revalidatePath("/student");
   }

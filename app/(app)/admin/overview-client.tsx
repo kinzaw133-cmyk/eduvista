@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { PieChartCard, type PieSlice } from "@/components/pie-chart";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
@@ -83,6 +84,16 @@ const AVATAR_GRADIENTS = [
   "from-sky-400 to-blue-600",
 ];
 
+const PIE_PALETTE = [
+  "#2563EB",
+  "#10B981",
+  "#F59E0B",
+  "#8B5CF6",
+  "#0EA5E9",
+  "#EC4899",
+  "#14B8A6",
+];
+
 const CALENDAR_WEEKS = [
   {
     month: "November, 2026",
@@ -134,6 +145,8 @@ export function OverviewClient({
   const [selectedDay, setSelectedDay] = useState("19");
   const [activityFilter, setActivityFilter] = useState<"all" | "students" | "teachers" | "classes">("all");
   const [showSpotlight, setShowSpotlight] = useState(true);
+  const [feePieView, setFeePieView] = useState<"amount" | "students">("amount");
+  const [academicPieView, setAcademicPieView] = useState<"grades" | "faculty">("grades");
 
   const feeSummary = useMemo(() => {
     const total = students.reduce((sum, s) => sum + Number(s.fee_total ?? 0), 0);
@@ -213,6 +226,123 @@ export function OverviewClient({
 
   const displayedFee =
     feeMode === "collected" ? feeSummary.paid : feeMode === "pending" ? feeSummary.pending : feeSummary.total;
+
+  const feePieSlices = useMemo<PieSlice[]>(() => {
+    if (feePieView === "amount") {
+      return [
+        {
+          id: "collected",
+          label: "Collected Fees",
+          value: feeSummary.paid,
+          color: "#2563EB",
+          displayValue: `Rs. ${feeSummary.paid.toLocaleString()}`,
+        },
+        {
+          id: "pending",
+          label: "Pending Balance",
+          value: feeSummary.pending,
+          color: "#F59E0B",
+          displayValue: `Rs. ${feeSummary.pending.toLocaleString()}`,
+        },
+      ];
+    }
+
+    const cleared = students.filter((s) => Number(s.fee_total) > 0 && Number(s.fee_paid) >= Number(s.fee_total)).length;
+    const partial = students.filter((s) => Number(s.fee_paid) > 0 && Number(s.fee_paid) < Number(s.fee_total)).length;
+    const unpaid = Math.max(students.length - cleared - partial, 0);
+    return [
+      { id: "cleared", label: "Fully Paid", value: cleared, color: "#10B981", displayValue: `${cleared} students` },
+      { id: "partial", label: "Partial Paid", value: partial, color: "#F59E0B", displayValue: `${partial} students` },
+      { id: "unpaid", label: "Unpaid", value: unpaid, color: "#F43F5E", displayValue: `${unpaid} students` },
+    ];
+  }, [feePieView, feeSummary.paid, feeSummary.pending, students]);
+
+  const attendancePieSlices = useMemo<PieSlice[]>(() => {
+    const present = attendance.filter((a) => a.status === "present").length;
+    const late = attendance.filter((a) => a.status === "late").length;
+    const absent = attendance.filter((a) => a.status === "absent").length;
+    return [
+      { id: "present", label: "Present", value: present, color: "#10B981", displayValue: `${present} days` },
+      { id: "late", label: "Late", value: late, color: "#F59E0B", displayValue: `${late} days` },
+      { id: "absent", label: "Absent", value: absent, color: "#F43F5E", displayValue: `${absent} days` },
+    ];
+  }, [attendance]);
+
+  const classEnrollmentSlices = useMemo<PieSlice[]>(() => {
+    const counts = new Map<string, number>();
+    for (const s of students) {
+      const clsName = s.classes?.name ?? "Unassigned";
+      counts.set(clsName, (counts.get(clsName) ?? 0) + 1);
+    }
+    const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    const head = entries.slice(0, 6);
+    const tailCount = entries.slice(6).reduce((sum, [, count]) => sum + count, 0);
+    const slices = head.map(([name, count], idx) => ({
+      id: `cls-${name}`,
+      label: name,
+      value: count,
+      color: PIE_PALETTE[idx % PIE_PALETTE.length],
+      displayValue: `${count} ${count === 1 ? "student" : "students"}`,
+    }));
+    if (tailCount > 0) {
+      slices.push({
+        id: "cls-other",
+        label: "Other Classes",
+        value: tailCount,
+        color: "#64748B",
+        displayValue: `${tailCount} students`,
+      });
+    }
+    return slices;
+  }, [students]);
+
+  const academicOrFacultySlices = useMemo<PieSlice[]>(() => {
+    if (academicPieView === "grades") {
+      let aPlus = 0;
+      let aGrade = 0;
+      let bGrade = 0;
+      let below = 0;
+      for (const r of results) {
+        const pct = Number(r.total) > 0 ? (Number(r.marks) / Number(r.total)) * 100 : 0;
+        if (pct >= 90) aPlus += 1;
+        else if (pct >= 80) aGrade += 1;
+        else if (pct >= 70) bGrade += 1;
+        else below += 1;
+      }
+      return [
+        { id: "a-plus", label: "A+ (90%+)", value: aPlus, color: "#10B981", displayValue: `${aPlus} scores` },
+        { id: "a-grade", label: "A (80–89%)", value: aGrade, color: "#2563EB", displayValue: `${aGrade} scores` },
+        { id: "b-grade", label: "B (70–79%)", value: bGrade, color: "#8B5CF6", displayValue: `${bGrade} scores` },
+        { id: "below", label: "Below 70%", value: below, color: "#F59E0B", displayValue: `${below} scores` },
+      ];
+    }
+
+    const deptCounts = new Map<string, number>();
+    for (const t of teachers) {
+      const dept = (t.department || "General").trim();
+      deptCounts.set(dept, (deptCounts.get(dept) ?? 0) + 1);
+    }
+    const entries = Array.from(deptCounts.entries()).sort((a, b) => b[1] - a[1]);
+    const head = entries.slice(0, 5);
+    const tailCount = entries.slice(5).reduce((sum, [, count]) => sum + count, 0);
+    const slices = head.map(([dept, count], idx) => ({
+      id: `dept-${dept}`,
+      label: dept,
+      value: count,
+      color: PIE_PALETTE[idx % PIE_PALETTE.length],
+      displayValue: `${count} faculty`,
+    }));
+    if (tailCount > 0) {
+      slices.push({
+        id: "dept-other",
+        label: "Other Depts",
+        value: tailCount,
+        color: "#64748B",
+        displayValue: `${tailCount} faculty`,
+      });
+    }
+    return slices;
+  }, [academicPieView, results, teachers]);
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
@@ -390,6 +520,83 @@ export function OverviewClient({
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        {/* Pie Charts Analytics Grid */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-ink">Campus Analytics & Pie Charts</h2>
+              <p className="text-xs text-slate-400">Hover or tap any slice to inspect live school breakdowns</p>
+            </div>
+            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
+              {students.length} students · {attendance.length} attendance logs
+            </span>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <PieChartCard
+              title="Fee Collection Share"
+              subtitle={feePieView === "amount" ? "Collected vs remaining dues" : "Student fee clearance status"}
+              slices={feePieSlices}
+              headerRight={
+                <div className="flex rounded-full bg-slate-100 p-0.5 text-[10px] font-semibold">
+                  {(["amount", "students"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setFeePieView(mode)}
+                      className={`rounded-full px-2 py-0.5 capitalize transition ${
+                        feePieView === mode ? "bg-navy text-white shadow-sm" : "text-slate-500 hover:text-ink"
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              }
+            />
+
+            <PieChartCard
+              title="Attendance Distribution"
+              subtitle={`${attendance.length} tracked attendance entries`}
+              badge={`${attendancePct}% Present`}
+              slices={attendancePieSlices}
+            />
+
+            <PieChartCard
+              title="Enrollment by Class"
+              subtitle="Student distribution across grades"
+              badge={`${classes.length} classes`}
+              slices={classEnrollmentSlices}
+            />
+
+            <PieChartCard
+              title={academicPieView === "grades" ? "Exam Grade Distribution" : "Faculty by Department"}
+              subtitle={
+                academicPieView === "grades"
+                  ? `${results.length} graded exam records`
+                  : `${teachers.length} active faculty members`
+              }
+              slices={academicOrFacultySlices}
+              headerRight={
+                <div className="flex rounded-full bg-slate-100 p-0.5 text-[10px] font-semibold">
+                  {(["grades", "faculty"] as const).map((view) => (
+                    <button
+                      key={view}
+                      type="button"
+                      onClick={() => setAcademicPieView(view)}
+                      className={`rounded-full px-2 py-0.5 capitalize transition ${
+                        academicPieView === view ? "bg-navy text-white shadow-sm" : "text-slate-500 hover:text-ink"
+                      }`}
+                    >
+                      {view}
+                    </button>
+                  ))}
+                </div>
+              }
+            />
           </div>
         </section>
 

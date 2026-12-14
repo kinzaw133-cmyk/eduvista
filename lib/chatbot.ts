@@ -61,8 +61,8 @@ export async function generateChatbotReply({
     return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, announcements, or timetables.`;
   }
 
-  if (hasAny(q, ["sign out", "logout", "switch role", "password"])) {
-    return "You can sign out using the Sign out button at the bottom of the sidebar, which returns you to the login page. Every role requires a 6+ character password.";
+  if (hasAny(q, ["sign out", "logout", "login", "switch role", "password", "portal"])) {
+    return "No login or password is required. You can switch between Admin, Teacher, Student, and Parent portals anytime using the Portal Switcher at the bottom of the left sidebar.";
   }
 
   if (hasAny(q, ["announcement", "notice", "news", "holiday", "ptm", "circular", "event"])) {

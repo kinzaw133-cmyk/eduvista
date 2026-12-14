@@ -317,7 +317,14 @@ export async function createMockServerClient() {
   const roleCookie = cookieStore.get(DEMO_ROLE_COOKIE)?.value;
   const nameCookie = cookieStore.get(DEMO_NAME_COOKIE)?.value;
   const role = normalizeDemoRole(roleCookie);
-  const fullName = nameCookie ? decodeURIComponent(nameCookie) : DEMO_DEFAULT_NAMES[role];
+  let fullName = DEMO_DEFAULT_NAMES[role];
+  if (nameCookie) {
+    try {
+      fullName = decodeURIComponent(nameCookie);
+    } catch {
+      fullName = nameCookie;
+    }
+  }
   const userId = `demo-${role}`;
   const activeProfile = { id: userId, full_name: fullName, role };
   const store = getStore();
@@ -325,9 +332,6 @@ export async function createMockServerClient() {
   return {
     auth: {
       async getUser() {
-        if (!roleCookie) {
-          return { data: { user: null }, error: null };
-        }
         return {
           data: {
             user: {

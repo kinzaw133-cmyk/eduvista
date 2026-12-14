@@ -26,6 +26,7 @@ export default async function Page() {
       parent_email: f.get("parent"),
       fee_total: Number(f.get("fee") || 0),
     });
+    revalidatePath("/admin");
     revalidatePath("/admin/students");
   }
 
@@ -69,6 +70,7 @@ export default async function Page() {
       // If fee_payments table is not yet created in Supabase, fee_paid total is still updated cleanly.
     }
 
+    revalidatePath("/admin");
     revalidatePath("/admin/students");
     revalidatePath(`/receipts/${id}`);
     revalidatePath("/student");
@@ -99,7 +101,7 @@ export default async function Page() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">Students & Fees</h1>
-          <p className="text-xs text-slate-500">Enroll students, link login accounts, record installments, and print receipts.</p>
+          <p className="text-xs text-slate-500">Enroll students, assign portal profiles, record installments, and print receipts.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ExportCsvButton
@@ -111,8 +113,8 @@ export default async function Page() {
               "Fee Paid (Rs.)",
               "Fee Total (Rs.)",
               "Pending Balance (Rs.)",
-              "Student Login",
-              "Parent Login",
+              "Student Portal",
+              "Parent Portal",
             ]}
             rows={csvRows}
           />
@@ -167,7 +169,7 @@ export default async function Page() {
             <tr>
               <th className="pb-3 font-semibold">Student</th>
               <th className="pb-3 font-semibold">Class</th>
-              <th className="pb-3 font-semibold">Linked Accounts</th>
+              <th className="pb-3 font-semibold">Portal Profiles</th>
               <th className="pb-3 font-semibold">Paid / Total</th>
               <th className="pb-3 font-semibold">Record Payment & Receipt</th>
             </tr>

@@ -36,6 +36,7 @@ export default async function Page() {
       title: f.get("title"),
       due_date: f.get("due") || null,
     });
+    revalidatePath("/admin");
     revalidatePath("/teacher/assignments");
     revalidatePath("/teacher");
     revalidatePath("/student");

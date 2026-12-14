@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   BotIcon,
   CircleCheckIcon,
@@ -13,8 +13,6 @@ import {
 } from "@/components/icons";
 import { askBotInThread, createQuery, fetchQueries, removeQuery, replyQuery, setQueryStatus } from "@/lib/queries-api";
 import { QUERY_CATEGORIES, type QueryThread } from "@/lib/queries-store";
-import { sbBrowser } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { alertError, confirmPopup, toastSuccess } from "@/lib/swal";
 
 const ROLE_BADGE: Record<string, string> = {
@@ -50,7 +48,7 @@ export function QueriesClient({
   const [replyText, setReplyText] = useState("");
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const realtimeEnabled = isSupabaseConfigured();
+  const realtimeEnabled = false;
 
   const refreshThreads = useCallback(async (showToast = false) => {
     setRefreshing(true);
@@ -66,28 +64,6 @@ export function QueriesClient({
       setRefreshing(false);
     }
   }, []);
-
-  useEffect(() => {
-    if (!realtimeEnabled) return;
-    const client = sbBrowser() as any;
-    if (typeof client?.channel !== "function") return;
-
-    const channel = client
-      .channel("eduvista-queries-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "queries" }, () => {
-        void refreshThreads(false);
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "query_messages" }, () => {
-        void refreshThreads(false);
-      })
-      .subscribe();
-
-    return () => {
-      if (typeof client.removeChannel === "function") {
-        client.removeChannel(channel);
-      }
-    };
-  }, [realtimeEnabled, refreshThreads]);
 
   const filteredThreads = useMemo(() => {
     const q = search.trim().toLowerCase();

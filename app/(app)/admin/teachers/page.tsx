@@ -23,6 +23,7 @@ export default async function Page() {
       department: f.get("department"),
       profile_id: profileId || null,
     });
+    revalidatePath("/admin");
     revalidatePath("/admin/teachers");
     revalidatePath("/teacher");
   }
@@ -34,6 +35,7 @@ export default async function Page() {
     const profileId = String(f.get("profile_id") ?? "").trim();
     if (!id) return;
     await s.from("teachers").update({ profile_id: profileId || null }).eq("id", id);
+    revalidatePath("/admin");
     revalidatePath("/admin/teachers");
     revalidatePath("/teacher");
   }
@@ -42,6 +44,7 @@ export default async function Page() {
     "use server";
     const { s } = await requireRole("admin");
     await s.from("teachers").delete().eq("id", f.get("id"));
+    revalidatePath("/admin");
     revalidatePath("/admin/teachers");
   }
 
@@ -50,7 +53,7 @@ export default async function Page() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink">Faculty & Teachers</h1>
-          <p className="text-xs text-slate-500">Add faculty, link registered Teacher accounts, and view weekly timetable assignments.</p>
+          <p className="text-xs text-slate-500">Add faculty, assign Teacher portal profiles, and view weekly timetable assignments.</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-navy shadow-bento ring-1 ring-slate-200/70">
           <UsersIcon className="h-4 w-4 text-brand" />
@@ -62,7 +65,7 @@ export default async function Page() {
         <input name="name" required placeholder="Full name" className="inp" />
         <input name="department" placeholder="Department (e.g. Mathematics)" className="inp" />
         <select name="profile_id" className="inp" defaultValue="">
-          <option value="">Link teacher login (optional)</option>
+          <option value="">Assign portal profile (optional)</option>
           {teacherProfiles.map((pr) => (
             <option key={pr.id} value={pr.id}>
               {pr.full_name || pr.id.slice(0, 8)}
@@ -120,7 +123,7 @@ export default async function Page() {
                 <input type="hidden" name="id" value={x.id} />
                 <LinkIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <select name="profile_id" defaultValue={x.profile_id ?? ""} className="inp !py-1.5 !text-xs">
-                  <option value="">Unlinked login</option>
+                  <option value="">Unassigned profile</option>
                   {teacherProfiles.map((pr) => (
                     <option key={pr.id} value={pr.id}>
                       {pr.full_name || pr.id.slice(0, 8)}

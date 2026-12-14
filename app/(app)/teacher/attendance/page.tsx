@@ -62,6 +62,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         { student_id: f.get("id"), status: f.get("status"), date: new Date().toISOString().slice(0, 10) },
         { onConflict: "student_id,date" }
       );
+    revalidatePath("/admin");
+    revalidatePath("/teacher");
     revalidatePath("/teacher/attendance");
   }
 

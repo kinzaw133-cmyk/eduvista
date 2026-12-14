@@ -15,6 +15,7 @@ export default async function Page() {
     "use server";
     const { s } = await requireRole("admin");
     await s.from("classes").insert({ name: f.get("name"), zoom_link: f.get("zoom") });
+    revalidatePath("/admin");
     revalidatePath("/admin/classes");
   }
 

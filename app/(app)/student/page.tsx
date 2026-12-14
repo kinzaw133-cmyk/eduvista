@@ -219,7 +219,12 @@ export default async function Page() {
       </div>
 
       <div className="print:hidden">
-        <StudentCharts results={res} attendance={att} />
+        <StudentCharts
+          results={res}
+          attendance={att}
+          feePaid={Number(me.fee_paid ?? 0)}
+          feeTotal={Number(me.fee_total ?? 0)}
+        />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">

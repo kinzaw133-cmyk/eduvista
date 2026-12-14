@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import { sb } from "@/lib/supabase/server";
+import { getActivePortal } from "@/lib/auth";
 import { generateChatbotReply, getChatbotSuggestions } from "@/lib/chatbot";
 
 export async function POST(req: Request) {
-  const s = await sb();
-  const {
-    data: { user },
-  } = await s.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { s, p } = await getActivePortal();
 
   const body = await req.json().catch(() => null);
   const message = String(body?.message ?? "").trim();
@@ -15,48 +11,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a question." }, { status: 400 });
   }
 
-  const { data: profile } = await s
-    .from("profiles")
-    .select("full_name, role")
-    .eq("id", user.id)
-    .single();
-
-  const role = profile?.role || "student";
-  const userName = profile?.full_name || user.email || "EduVista User";
-
   const reply = await generateChatbotReply({
     query: message,
-    userId: user.id,
-    userName,
-    role,
+    userId: p.id,
+    userName: p.full_name,
+    role: p.role,
     supabaseClient: s,
   });
 
   return NextResponse.json({
     reply,
-    suggestions: getChatbotSuggestions(role),
-    user: { id: user.id, name: userName, role },
+    suggestions: getChatbotSuggestions(p.role),
+    user: { id: p.id, name: p.full_name, role: p.role },
   });
 }
 
 export async function GET() {
-  const s = await sb();
-  const {
-    data: { user },
-  } = await s.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { data: profile } = await s
-    .from("profiles")
-    .select("full_name, role")
-    .eq("id", user.id)
-    .single();
-
-  const role = profile?.role || "student";
-  const userName = profile?.full_name || user.email || "EduVista User";
+  const { p } = await getActivePortal();
 
   return NextResponse.json({
-    suggestions: getChatbotSuggestions(role),
-    user: { id: user.id, name: userName, role },
+    suggestions: getChatbotSuggestions(p.role),
+    user: { id: p.id, name: p.full_name, role: p.role },
   });
 }

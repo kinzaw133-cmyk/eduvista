@@ -1,29 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sb } from "@/lib/supabase/server";
+import { getActivePortal } from "@/lib/auth";
 
 const ALLOWED_ROLES = new Set(["admin", "teacher", "student", "parent"]);
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = await sb();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
-    }
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role, full_name")
-      .eq("id", user.id)
-      .single();
-
-    if (profile?.role !== "admin") {
-      return NextResponse.json({ error: "Only administrators can update role permissions." }, { status: 403 });
-    }
+    const { s: supabase, p: profile } = await getActivePortal();
 
     const body = await req.json();
     const role = String(body?.role ?? "");
@@ -60,7 +42,7 @@ export async function POST(req: NextRequest) {
 
     if (detail) {
       await supabase.from("permission_audit_logs").insert({
-        actor: profile?.full_name || "Principal",
+        actor: profile.full_name || "Principal",
         detail,
       });
     }
