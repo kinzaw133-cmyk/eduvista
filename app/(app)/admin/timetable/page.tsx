@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { ActionForm } from "@/components/action-form";
 import { BookOpenIcon, ClockIcon, PlusIcon, TrashIcon, UsersIcon } from "@/components/icons";
 import { getSamplePortalBundle, SAMPLE_SUBJECTS } from "@/lib/sample-data";
+import { getTeacherTrack } from "@/lib/teachers-meta";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const DAY_LABELS: Record<string, string> = {
@@ -18,9 +19,9 @@ export default async function AdminTimetablePage() {
   const { s } = await requireRole("admin");
   const [{ data: clRaw }, { data: tchRaw }, { data: subRaw }, { data: ttRaw }] = await Promise.all([
     s.from("classes").select("id, name").order("name"),
-    s.from("teachers").select("id, full_name, department").order("full_name"),
+    s.from("teachers").select("*").order("full_name"),
     s.from("subjects").select("id, class_id, name").order("name"),
-    s.from("timetable").select("id, teacher_id, class_id, subject, day, start_time, classes(name), teachers(full_name)").order("start_time"),
+    s.from("timetable").select("id, teacher_id, class_id, subject, day, start_time, classes(name), teachers(*)").order("start_time"),
   ]);
 
   const sample = getSamplePortalBundle();
@@ -74,6 +75,7 @@ export default async function AdminTimetablePage() {
   }
 
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
+  const teacherObjMap = new Map(teachers.map((t: any) => [t.id, t]));
   const teacherMap = new Map(teachers.map((t) => [t.id, t.full_name]));
 
   return (
@@ -112,9 +114,9 @@ export default async function AdminTimetablePage() {
 
         <select name="teacher_id" className="inp" defaultValue="">
           <option value="">Assign teacher (optional)</option>
-          {teachers.map((t) => (
+          {teachers.map((t: any) => (
             <option key={t.id} value={t.id}>
-              {t.full_name}
+              {t.full_name} ({getTeacherTrack(t) === "specialized" ? "Specialized" : "Overall"})
             </option>
           ))}
         </select>
@@ -176,10 +178,14 @@ export default async function AdminTimetablePage() {
                       (slot.classes as { name?: string } | null)?.name ??
                       classMap.get(slot.class_id) ??
                       "Class";
+                    const slotTeacherObj =
+                      (slot.teachers as any) ??
+                      (slot.teacher_id ? teacherObjMap.get(slot.teacher_id) : undefined);
                     const teacherName =
-                      (slot.teachers as { full_name?: string } | null)?.full_name ??
+                      slotTeacherObj?.full_name ??
                       (slot.teacher_id ? teacherMap.get(slot.teacher_id) : undefined) ??
                       "Unassigned";
+                    const slotTrack = slotTeacherObj ? getTeacherTrack(slotTeacherObj) : "overall";
                     const timeLabel = String(slot.start_time).slice(0, 5);
 
                     return (
@@ -195,6 +201,17 @@ export default async function AdminTimetablePage() {
                             <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-brand">
                               <BookOpenIcon className="h-3 w-3" /> {clsName}
                             </span>
+                            {slot.teacher_id && (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  slotTrack === "specialized"
+                                    ? "bg-indigo-100 text-brand"
+                                    : "bg-emerald-100 text-emerald-700"
+                                }`}
+                              >
+                                {slotTrack === "specialized" ? "Specialized" : "Overall"}
+                              </span>
+                            )}
                           </div>
                           <p className="mt-1 truncate text-sm font-semibold text-ink">{slot.subject}</p>
                           <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">

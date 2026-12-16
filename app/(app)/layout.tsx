@@ -12,7 +12,7 @@ const NAV: Record<string, NavItem[]> = {
     { href: "/admin", label: "Overview", icon: "overview" },
     { href: "/admin/teachers", label: "Teachers", icon: "teachers" },
     { href: "/admin/students", label: "Students, GR & Fees", icon: "students" },
-    { href: "/admin/classes", label: "Classes & Zoom", icon: "classes" },
+    { href: "/admin/classes", label: "Classes & Subjects", icon: "classes" },
     { href: "/admin/timetable", label: "Timetable", icon: "timetable" },
     { href: "/teacher/schedule", label: "Teacher Daily Schedule", icon: "timetable" },
     { href: "/exams", label: "Exams & Student Results", icon: "results" },

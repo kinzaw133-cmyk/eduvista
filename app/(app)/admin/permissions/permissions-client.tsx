@@ -29,7 +29,7 @@ interface PermissionCategory {
 const ROLES: RoleMeta[] = [
   { key: "admin", title: "Admin / Principal", subtitle: "Full campus access, faculty, fees & permissions", members: "1 principal" },
   { key: "teacher", title: "Teacher", subtitle: "Marks daily attendance and publishes assignments", members: "Faculty portal" },
-  { key: "student", title: "Student", subtitle: "Views own attendance, results, fees & Zoom", members: "Student portal" },
+  { key: "student", title: "Student", subtitle: "Views own attendance, results, fees & timetable", members: "Student portal" },
   { key: "parent", title: "Parent", subtitle: "Tracks child attendance, fees & results", members: "Guardian portal" },
 ];
 
@@ -45,11 +45,11 @@ const CATEGORIES: PermissionCategory[] = [
   },
   {
     id: "classes",
-    title: "Classes & Zoom",
+    title: "Classes & Timetable",
     items: [
       { id: "classes.view", label: "View classes & subjects" },
       { id: "classes.edit", label: "Create classes & subjects" },
-      { id: "classes.zoom", label: "Manage Zoom links" },
+      { id: "classes.timetable", label: "Manage timetables & schedules" },
     ],
   },
   {
@@ -75,25 +75,25 @@ const CATEGORIES: PermissionCategory[] = [
 const INITIAL_GRANTS: Record<RoleKey, Record<string, boolean>> = {
   admin: {
     "users.view": true, "users.add": true, "users.remove": true,
-    "classes.view": true, "classes.edit": true, "classes.zoom": true,
+    "classes.view": true, "classes.edit": true, "classes.timetable": true,
     "students.view": true, "students.enroll": true, "students.fees": true,
     "academics.attendance": true, "academics.assignments": true, "academics.results": true,
   },
   teacher: {
     "users.view": true, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": true,
     "students.view": true, "students.enroll": false, "students.fees": false,
     "academics.attendance": true, "academics.assignments": true, "academics.results": true,
   },
   student: {
     "users.view": false, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": false,
     "students.view": false, "students.enroll": false, "students.fees": false,
     "academics.attendance": false, "academics.assignments": false, "academics.results": true,
   },
   parent: {
     "users.view": false, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": false,
     "students.view": false, "students.enroll": false, "students.fees": false,
     "academics.attendance": false, "academics.assignments": false, "academics.results": true,
   },
@@ -119,7 +119,7 @@ export function PermissionsClient({
     initialAuditLogs ?? [
       { id: "log-1", actor: "Principal", detail: "Enabled 'Mark daily attendance' for Teacher", time: "Today, 09:40 AM" },
       { id: "log-2", actor: "Principal", detail: "Restricted 'Record fee payments' to Admin only", time: "Today, 09:15 AM" },
-      { id: "log-3", actor: "Principal", detail: "Granted 'Manage Zoom links' to Admin / Principal", time: "Yesterday, 04:20 PM" },
+      { id: "log-3", actor: "Principal", detail: "Enabled 'Manage timetables & schedules' for Teacher", time: "Yesterday, 04:20 PM" },
       { id: "log-4", actor: "Principal", detail: "Enabled 'View & publish grades' for Student & Parent", time: "Nov 28, 11:05 AM" },
       { id: "log-5", actor: "System", detail: "Initialized campus RLS role baseline policies", time: "Nov 25, 08:30 AM" },
     ]

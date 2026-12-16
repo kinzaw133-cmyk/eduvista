@@ -15,7 +15,6 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
-  VideoIcon,
   WalletIcon,
 } from "@/components/icons";
 
@@ -36,7 +35,7 @@ interface StudentRow {
 interface ClassRow {
   id: string;
   name: string;
-  zoom_link: string | null;
+  level?: string | null;
   subjects?: Array<{ name: string }>;
 }
 
@@ -102,7 +101,7 @@ const CALENDAR_WEEKS = [
       { label: "Mon", date: "16", note: "3 classes active · Math quiz" },
       { label: "Tue", date: "17", note: "Science lab prep & fee check" },
       { label: "Wed", date: "18", note: "Faculty sync · 2 assignments" },
-      { label: "Thu", date: "19", note: "Mid-term review & Zoom sessions" },
+      { label: "Thu", date: "19", note: "Mid-term review & faculty check-ins" },
       { label: "Fri", date: "20", note: "Weekly attendance audit" },
       { label: "Sat", date: "21", note: "Parent portal fee reminders" },
     ],
@@ -113,7 +112,7 @@ const CALENDAR_WEEKS = [
       { label: "Mon", date: "23", note: "Grade 5 Fractions review" },
       { label: "Tue", date: "24", note: "Grade 8 Essay feedback" },
       { label: "Wed", date: "25", note: "Staff department check-in" },
-      { label: "Thu", date: "26", note: "Zoom classrooms audit" },
+      { label: "Thu", date: "26", note: "Teacher timetables audit" },
       { label: "Fri", date: "27", note: "Fee reconciliation & reports" },
       { label: "Sat", date: "28", note: "Weekend study hall" },
     ],
@@ -739,7 +738,7 @@ export function OverviewClient({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-brand">Academic scale</span>
                 <h3 className="mt-1 text-base font-bold text-ink">Grow without limits</h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  Manage class subjects, Zoom rooms, and role access permissions cleanly in one place.
+                  Manage class subjects, teacher timetables, and role access permissions cleanly in one place.
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -833,10 +832,10 @@ export function OverviewClient({
               >
                 <div className="flex items-center justify-between">
                   <span className="grid h-7 w-7 place-items-center rounded-xl bg-indigo-100 text-brand">
-                    <VideoIcon className="h-3.5 w-3.5" />
+                    <BookOpenIcon className="h-3.5 w-3.5" />
                   </span>
                   <span className="text-[10px] font-semibold text-emerald-600">
-                    {c.zoom_link ? "Zoom" : "Room"}
+                    {c.level || "Campus"}
                   </span>
                 </div>
                 <p className="mt-2 truncate text-xs font-bold text-ink">{c.name}</p>

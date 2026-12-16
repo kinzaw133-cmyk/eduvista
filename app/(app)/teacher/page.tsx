@@ -20,10 +20,10 @@ export default async function TeacherOverviewPage() {
     s.from("classes").select("id, name").order("name"),
     s.from("attendance").select("student_id, status, date").order("date", { ascending: false }),
     s.from("assignments").select("id, class_id, title, due_date, classes(name)").order("due_date"),
-    s.from("timetable").select("id, teacher_id, class_id, subject, day, start_time, classes(name), teachers(full_name)").order("start_time"),
+    s.from("timetable").select("id, teacher_id, class_id, subject, day, start_time, classes(name), teachers(*)").order("start_time"),
     s.from("announcements").select("id, title, body, audience, author_name, created_at, classes(name)").order("created_at", { ascending: false }).limit(4),
     s.from("queries").select("id, subject, category, status, updated_at").eq("status", "open").order("updated_at", { ascending: false }).limit(5),
-    s.from("teachers").select("id, full_name, department").eq("profile_id", p.id).maybeSingle(),
+    s.from("teachers").select("*").eq("profile_id", p.id).maybeSingle(),
   ]);
 
   const sample = getSamplePortalBundle();
@@ -59,7 +59,11 @@ export default async function TeacherOverviewPage() {
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-gold">
               <SparklesIcon className="h-3.5 w-3.5" /> Faculty Portal
-              {teacherRecord?.department ? ` · ${teacherRecord.department}` : ""}
+              {teacherRecord?.specialization
+                ? ` · ${teacherRecord.specialization}`
+                : teacherRecord?.department
+                  ? ` · ${teacherRecord.department}`
+                  : ""}
             </div>
             <h1 className="text-2xl font-bold tracking-tight">Welcome, {p.full_name}</h1>
             <p className="text-xs text-blue-100/85">

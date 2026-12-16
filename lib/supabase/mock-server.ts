@@ -100,12 +100,20 @@ function withRelations(table: keyof MockStore, row: Row, selectClause: string, s
   ) {
     const cls = store.classes.find((c) => c.id === row.class_id);
     copy.classes = cls
-      ? { name: cls.name, zoom_link: cls.zoom_link, bise_board: cls.bise_board, bise_group: cls.bise_group }
+      ? { name: cls.name, bise_board: cls.bise_board, bise_group: cls.bise_group }
       : null;
   }
   if ((table === "timetable" || table === "staff_attendance" || table === "staff_payroll") && selectClause.includes("teachers(")) {
     const tch = store.teachers.find((t) => t.id === row.teacher_id);
-    copy.teachers = tch ? { full_name: tch.full_name, department: tch.department, designation: tch.designation } : null;
+    copy.teachers = tch
+      ? {
+          full_name: tch.full_name,
+          department: tch.department,
+          designation: tch.designation,
+          teacher_type: tch.teacher_type ?? "overall",
+          specialization: tch.specialization ?? null,
+        }
+      : null;
   }
   if (
     (table === "assignment_submissions" || table === "results" || table === "fee_payments" || table === "payment_verifications") &&

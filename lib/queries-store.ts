@@ -23,7 +23,7 @@ export interface QueryThread {
 
 export const QUERY_CATEGORIES = [
   "Fee Inquiry",
-  "Zoom Link",
+  "Teacher Schedule",
   "Attendance",
   "Assignment Help",
   "Timetable",
@@ -90,8 +90,8 @@ function createInitialQueries(): QueryThread[] {
     },
     {
       id: "q-3",
-      subject: "Bilal Raza Grade 5 Science Zoom link",
-      category: "Zoom Link",
+      subject: "Grade 5 campus morning schedule & PTM",
+      category: "Teacher Schedule",
       status: "resolved",
       authorId: "demo-parent",
       authorName: "Demo Parent",
@@ -103,7 +103,7 @@ function createInitialQueries(): QueryThread[] {
           senderId: "demo-parent",
           senderName: "Demo Parent",
           senderRole: "parent",
-          text: "Hello, does Bilal use the same Grade 5 Zoom link for Tuesday Science class?",
+          text: "Hello, which homeroom teacher takes Bilal's Grade 5 morning classes on campus?",
           createdAt: "Yesterday, 02:55 PM",
         },
         {
@@ -111,7 +111,7 @@ function createInitialQueries(): QueryThread[] {
           senderId: "demo-admin",
           senderName: "Demo Principal",
           senderRole: "admin",
-          text: "Yes! All Grade 5 online sessions use the Join Zoom button on the Parent/Student dashboard.",
+          text: "Ma'am Sarah Ahmed (Overall Wing) takes Grade 5 Homeroom, and specialist teachers cover Science, Sindhi, and IT labs.",
           createdAt: "Yesterday, 03:20 PM",
         },
       ],

@@ -21,7 +21,7 @@ export function QueriesWidget() {
     {
       id: "welcome",
       from: "bot",
-      text: "Hi! I'm the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, or timetables.",
+      text: "Hi! I'm the EduVista Assistant. Ask me about fees, attendance, teachers, assignments, results, or timetables.",
     },
   ]);
   const [suggestions, setSuggestions] = useState<ChatbotSuggestion[]>([]);
@@ -42,7 +42,7 @@ export function QueriesWidget() {
                   {
                     id: "welcome",
                     from: "bot",
-                    text: `Hi ${res.user?.name}! Ask me about fees, attendance, Zoom links, assignments, results, or timetables.`,
+                    text: `Hi ${res.user?.name}! Ask me about fees, attendance, teachers, assignments, results, or timetables.`,
                   },
                 ]
               : prev

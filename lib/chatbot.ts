@@ -7,15 +7,15 @@ const ROLE_SUGGESTIONS: Record<string, ChatbotSuggestion[]> = {
   student: [
     { label: "Fee status", prompt: "What is my fee status?" },
     { label: "Attendance %", prompt: "What is my attendance?" },
-    { label: "Zoom link", prompt: "What is my class Zoom link?" },
+    { label: "Timetable", prompt: "What is my class timetable?" },
     { label: "Assignments", prompt: "Show my upcoming assignments" },
     { label: "Announcements", prompt: "Show latest school announcements" },
   ],
   parent: [
     { label: "Child fee balance", prompt: "What is the fee status?" },
     { label: "Attendance", prompt: "Show attendance summary" },
-    { label: "Zoom link", prompt: "Share the online class Zoom link" },
     { label: "Timetable", prompt: "What is the class timetable?" },
+    { label: "Faculty list", prompt: "Who are the class teachers?" },
     { label: "Notices", prompt: "Any new announcements or PTM news?" },
   ],
   teacher: [
@@ -58,7 +58,7 @@ export async function generateChatbotReply({
   const isStudentLike = role === "student" || role === "parent";
 
   if (hasAny(q, ["hello", "hi", "hey", "salam", "assalam"])) {
-    return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, Zoom links, assignments, results, announcements, or timetables.`;
+    return `Assalam-o-Alaikum ${userName}! I am the EduVista Assistant. Ask me about fees, attendance, assignments, results, teachers, announcements, or timetables.`;
   }
 
   if (hasAny(q, ["sign out", "logout", "login", "switch role", "password", "portal", "gr", "pin"])) {
@@ -94,7 +94,7 @@ export async function generateChatbotReply({
   if (isStudentLike) {
     const { data: me } = await supabaseClient
       .from("students")
-      .select("*, classes(name,zoom_link)")
+      .select("*, classes(name)")
       .or(`profile_id.eq.${userId},parent_profile_id.eq.${userId}`)
       .limit(1)
       .maybeSingle();
@@ -125,10 +125,16 @@ export async function generateChatbotReply({
       return `${me.full_name}'s attendance is ${pct}% (${present} present out of ${rows.length} recorded days).${latest}`;
     }
 
-    if (hasAny(q, ["zoom", "online", "meeting", "join"])) {
-      return me.classes?.zoom_link
-        ? `Here is the Zoom classroom link for ${me.classes.name}: ${me.classes.zoom_link} (you can also click "Join Zoom" on your dashboard).`
-        : `No Zoom link has been set for ${me.classes?.name ?? "your class"} yet. Ask your teacher or Principal for an update.`;
+    if (hasAny(q, ["teacher", "faculty", "ustad", "specialist"])) {
+      const { data: teachers } = await supabaseClient.from("teachers").select("*").order("full_name");
+      const rows = teachers ?? [];
+      const preview = rows
+        .slice(0, 5)
+        .map((t: any) => `${t.full_name} (${t.specialization ?? t.department ?? "Faculty"})`)
+        .join(", ");
+      return rows.length
+        ? `Campus faculty (${rows.length} teachers): ${preview}${rows.length > 5 ? `, and ${rows.length - 5} more` : ""}.`
+        : "No teacher profiles have been added yet.";
     }
 
     if (hasAny(q, ["assignment", "homework", "task", "worksheet", "due"])) {
@@ -212,14 +218,14 @@ export async function generateChatbotReply({
       : "No timetable entries have been scheduled yet.";
   }
 
-  if (hasAny(q, ["class", "classes", "student", "students", "zoom", "enroll"])) {
+  if (hasAny(q, ["class", "classes", "student", "students", "enroll"])) {
     const [{ data: cls }, { data: st }] = await Promise.all([
       supabaseClient.from("classes").select("name").order("name"),
       supabaseClient.from("students").select("id"),
     ]);
     const classNames = (cls ?? []).map((c: any) => c.name).join(", ");
-    return `EduVista currently has ${(cls ?? []).length} classes (${classNames || "none"}) and ${(st ?? []).length} enrolled students. You can manage Zoom links under Classes & Zoom.`;
+    return `EduVista currently has ${(cls ?? []).length} classes (${classNames || "none"}) and ${(st ?? []).length} enrolled students. You can manage subjects and schedules under Classes & Subjects.`;
   }
 
-  return `Thanks for asking, ${userName}! I can look up live fees, attendance, Zoom links, assignments, exam results, teachers, classes, or timetables. You can also submit a thread in Queries Chat for direct Principal/Teacher follow-up.`;
+  return `Thanks for asking, ${userName}! I can look up live fees, attendance, assignments, exam results, teachers, classes, or timetables. You can also submit a thread in Queries Chat for direct Principal/Teacher follow-up.`;
 }

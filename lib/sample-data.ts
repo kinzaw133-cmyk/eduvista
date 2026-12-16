@@ -1,14 +1,14 @@
 import type { BiseGroup, SindhBoard } from "./sindh-bise";
 
 export const SAMPLE_CLASSES = [
-  { id: "cls-1", name: "Grade 5", zoom_link: "https://zoom.us/j/123456789", level: "Primary", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
-  { id: "cls-2", name: "Grade 6", zoom_link: "https://zoom.us/j/234567890", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
-  { id: "cls-3", name: "Grade 7", zoom_link: "https://zoom.us/j/345678901", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
-  { id: "cls-4", name: "Grade 8", zoom_link: "https://zoom.us/j/987654321", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
-  { id: "cls-5", name: "Grade 9 (Matric)", zoom_link: "https://zoom.us/j/456789012", level: "Matric", bise_board: "Karachi" as SindhBoard, bise_group: "Science (Biology)" as BiseGroup },
-  { id: "cls-6", name: "Grade 10 (Matric)", zoom_link: "https://zoom.us/j/555123456", level: "Matric", bise_board: "Hyderabad" as SindhBoard, bise_group: "Computer Science" as BiseGroup },
-  { id: "cls-7", name: "Grade 11 (Inter)", zoom_link: "https://zoom.us/j/666234567", level: "Inter", bise_board: "Sukkur" as SindhBoard, bise_group: "Pre-Engineering" as BiseGroup },
-  { id: "cls-8", name: "Grade 12 (Inter)", zoom_link: "https://zoom.us/j/777345678", level: "Inter", bise_board: "Larkana" as SindhBoard, bise_group: "Pre-Medical" as BiseGroup },
+  { id: "cls-1", name: "Grade 5", level: "Primary", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
+  { id: "cls-2", name: "Grade 6", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
+  { id: "cls-3", name: "Grade 7", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
+  { id: "cls-4", name: "Grade 8", level: "Middle", bise_board: null as SindhBoard | null, bise_group: null as BiseGroup | null },
+  { id: "cls-5", name: "Grade 9 (Matric)", level: "Matric", bise_board: "Karachi" as SindhBoard, bise_group: "Science (Biology)" as BiseGroup },
+  { id: "cls-6", name: "Grade 10 (Matric)", level: "Matric", bise_board: "Hyderabad" as SindhBoard, bise_group: "Computer Science" as BiseGroup },
+  { id: "cls-7", name: "Grade 11 (Inter)", level: "Inter", bise_board: "Sukkur" as SindhBoard, bise_group: "Pre-Engineering" as BiseGroup },
+  { id: "cls-8", name: "Grade 12 (Inter)", level: "Inter", bise_board: "Larkana" as SindhBoard, bise_group: "Pre-Medical" as BiseGroup },
 ];
 
 export const SAMPLE_SUBJECTS = [
@@ -35,15 +35,18 @@ export const SAMPLE_SUBJECTS = [
 ];
 
 export const SAMPLE_TEACHERS = [
-  { id: "tch-1", profile_id: "demo-teacher", full_name: "Sarah Ahmed", department: "Mathematics", designation: "Senior Lecturer", cnic: "42101-2345678-2", phone: "03002114455", base_salary: 65000, allowances: 8000, deductions: 2000 },
-  { id: "tch-2", profile_id: null, full_name: "Usman Tariq", department: "Science & Physics", designation: "Physics Specialist", cnic: "41304-3456789-1", phone: "03013344556", base_salary: 62000, allowances: 7000, deductions: 1500 },
-  { id: "tch-3", profile_id: null, full_name: "Ayesha Siddiqui", department: "English", designation: "English Lecturer", cnic: "42201-4567890-4", phone: "03214455667", base_salary: 58000, allowances: 6000, deductions: 1000 },
-  { id: "tch-4", profile_id: null, full_name: "Hamza Raza", department: "Computer Science", designation: "IT Lab Instructor", cnic: "45504-5678901-3", phone: "03335566778", base_salary: 60000, allowances: 7500, deductions: 1500 },
-  { id: "tch-5", profile_id: null, full_name: "Fatima Noor", department: "Chemistry", designation: "Chemistry Lecturer", cnic: "43203-6789012-6", phone: "03456677889", base_salary: 59000, allowances: 6500, deductions: 1200 },
-  { id: "tch-6", profile_id: null, full_name: "Bilal Qureshi", department: "History & Social", designation: "PST / SST", cnic: "44103-7890123-5", phone: "03127788990", base_salary: 52000, allowances: 5000, deductions: 1000 },
-  { id: "tch-7", profile_id: null, full_name: "Kamran Siddiq", department: "Biology", designation: "Biology Lecturer", cnic: "45402-8901234-7", phone: "03028899001", base_salary: 61000, allowances: 7000, deductions: 1500 },
-  { id: "tch-8", profile_id: null, full_name: "Nadia Rehman", department: "Sindhi & Urdu", designation: "Language Teacher", cnic: "41201-9012345-8", phone: "03349900112", base_salary: 54000, allowances: 5000, deductions: 1000 },
-  { id: "tch-9", profile_id: null, full_name: "Tariq Mehmood", department: "Arts & Sports", designation: "PTI / Coordinator", cnic: "42301-1122334-9", phone: "03051122334", base_salary: 48000, allowances: 4000, deductions: 800 },
+  { id: "tch-1", profile_id: "demo-teacher", full_name: "Sarah Ahmed", department: "Primary Wing (Overall)", designation: "Senior Class Teacher", teacher_type: "overall", specialization: "Grade 5 Homeroom · General Math & English", cnic: "42101-2345678-2", phone: "03002114455", base_salary: 65000, allowances: 8000, deductions: 2000 },
+  { id: "tch-2", profile_id: "demo-teacher-2", full_name: "Usman Tariq", department: "Science & Physics", designation: "Physics Specialist", teacher_type: "specialized", specialization: "BISE Physics & Practical Lab (Grades 9–12)", cnic: "41304-3456789-1", phone: "03013344556", base_salary: 62000, allowances: 7000, deductions: 1500 },
+  { id: "tch-3", profile_id: null, full_name: "Ayesha Siddiqui", department: "English Literature", designation: "English Specialist", teacher_type: "specialized", specialization: "Academic Writing, Grammar & BISE English", cnic: "42201-4567890-4", phone: "03214455667", base_salary: 58000, allowances: 6000, deductions: 1000 },
+  { id: "tch-4", profile_id: "demo-teacher-3", full_name: "Hamza Raza", department: "Computer Science", designation: "IT & Coding Specialist", teacher_type: "specialized", specialization: "Programming, Networking & Practical IT Lab", cnic: "45504-5678901-3", phone: "03335566778", base_salary: 60000, allowances: 7500, deductions: 1500 },
+  { id: "tch-5", profile_id: null, full_name: "Fatima Noor", department: "Chemistry", designation: "Chemistry Specialist", teacher_type: "specialized", specialization: "Organic Chemistry & Titration Lab (Matric/Inter)", cnic: "43203-6789012-6", phone: "03456677889", base_salary: 59000, allowances: 6500, deductions: 1200 },
+  { id: "tch-6", profile_id: null, full_name: "Bilal Qureshi", department: "Middle Wing (Overall)", designation: "Class Teacher (Grade 7)", teacher_type: "overall", specialization: "Grade 7 Homeroom · Pakistan Studies & General Science", cnic: "44103-7890123-5", phone: "03127788990", base_salary: 52000, allowances: 5000, deductions: 1000 },
+  { id: "tch-7", profile_id: null, full_name: "Kamran Siddiq", department: "Biology", designation: "Biology Specialist", teacher_type: "specialized", specialization: "Pre-Medical Biology & Microscope Lab", cnic: "45402-8901234-7", phone: "03028899001", base_salary: 61000, allowances: 7000, deductions: 1500 },
+  { id: "tch-8", profile_id: null, full_name: "Nadia Rehman", department: "Primary & Languages", designation: "Class Teacher (Grade 6)", teacher_type: "overall", specialization: "Grade 6 Homeroom · Sindhi, Urdu & Islamiat", cnic: "41201-9012345-8", phone: "03349900112", base_salary: 54000, allowances: 5000, deductions: 1000 },
+  { id: "tch-9", profile_id: null, full_name: "Tariq Mehmood", department: "Physical Education & Arts", designation: "PTI & Sports Specialist", teacher_type: "specialized", specialization: "Athletics, PT Drill & Co-Curricular Coaching", cnic: "42301-1122334-9", phone: "03051122334", base_salary: 48000, allowances: 4000, deductions: 800 },
+  { id: "tch-10", profile_id: null, full_name: "Zainab Memon", department: "Primary Wing (Overall)", designation: "General Subjects Teacher", teacher_type: "overall", specialization: "Primary All-Subjects · Reading, Art & Ethics", cnic: "41302-4455667-2", phone: "03034455667", base_salary: 50000, allowances: 4500, deductions: 1000 },
+  { id: "tch-11", profile_id: null, full_name: "Sajid Ali Soomro", department: "Middle Wing (Overall)", designation: "Class Teacher (Grade 8)", teacher_type: "overall", specialization: "Grade 8 Homeroom · General Math & Social Studies", cnic: "45203-7788990-1", phone: "03067788990", base_salary: 56000, allowances: 5500, deductions: 1200 },
+  { id: "tch-12", profile_id: "demo-teacher-4", full_name: "Farhan Shaikh", department: "Higher Mathematics", designation: "Senior Math Specialist", teacher_type: "specialized", specialization: "BISE Pre-Engineering Calculus & Algebra (Grades 9–12)", cnic: "42101-8899001-3", phone: "03228899001", base_salary: 68000, allowances: 8500, deductions: 2000 },
 ];
 
 export const SAMPLE_STUDENTS = [
@@ -386,26 +389,42 @@ export const SAMPLE_STUDENTS = [
 ];
 
 export const SAMPLE_TIMETABLE = [
-  { id: "tt-1", teacher_id: "tch-1", class_id: "cls-1", subject: "Mathematics", day: "Mon", start_time: "08:30" },
-  { id: "tt-2", teacher_id: "tch-1", class_id: "cls-7", subject: "Mathematics", day: "Mon", start_time: "10:30" },
-  { id: "tt-3", teacher_id: "tch-8", class_id: "cls-2", subject: "Sindhi", day: "Mon", start_time: "09:30" },
-  { id: "tt-4", teacher_id: "tch-3", class_id: "cls-5", subject: "English", day: "Mon", start_time: "11:30" },
-  { id: "tt-5", teacher_id: "tch-2", class_id: "cls-1", subject: "Science", day: "Tue", start_time: "09:30" },
-  { id: "tt-6", teacher_id: "tch-4", class_id: "cls-4", subject: "Computer Science", day: "Tue", start_time: "10:30" },
-  { id: "tt-7", teacher_id: "tch-7", class_id: "cls-8", subject: "Biology", day: "Tue", start_time: "11:30" },
-  { id: "tt-8", teacher_id: "tch-1", class_id: "cls-5", subject: "Mathematics", day: "Tue", start_time: "08:30" },
-  { id: "tt-9", teacher_id: "tch-3", class_id: "cls-1", subject: "English", day: "Wed", start_time: "10:30" },
-  { id: "tt-10", teacher_id: "tch-7", class_id: "cls-5", subject: "Biology", day: "Wed", start_time: "08:30" },
-  { id: "tt-11", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry", day: "Wed", start_time: "09:30" },
-  { id: "tt-12", teacher_id: "tch-1", class_id: "cls-3", subject: "Algebra", day: "Thu", start_time: "11:00" },
-  { id: "tt-13", teacher_id: "tch-2", class_id: "cls-6", subject: "Physics", day: "Thu", start_time: "08:30" },
-  { id: "tt-14", teacher_id: "tch-6", class_id: "cls-3", subject: "Pakistan Studies", day: "Thu", start_time: "09:30" },
-  { id: "tt-15", teacher_id: "tch-2", class_id: "cls-5", subject: "Physics", day: "Fri", start_time: "09:30" },
-  { id: "tt-16", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry", day: "Fri", start_time: "11:00" },
-  { id: "tt-17", teacher_id: "tch-8", class_id: "cls-1", subject: "Sindhi", day: "Fri", start_time: "08:30" },
-  { id: "tt-18", teacher_id: "tch-4", class_id: "cls-6", subject: "Computer Practical", day: "Sat", start_time: "09:00" },
-  { id: "tt-19", teacher_id: "tch-9", class_id: "cls-2", subject: "Sports & Activity", day: "Sat", start_time: "10:30" },
-  { id: "tt-20", teacher_id: "tch-1", class_id: "cls-6", subject: "Mathematics Revision", day: "Sat", start_time: "11:30" },
+  // Monday
+  { id: "tt-1", teacher_id: "tch-1", class_id: "cls-1", subject: "Morning Homeroom & Mathematics", day: "Mon", start_time: "08:00" },
+  { id: "tt-2", teacher_id: "tch-8", class_id: "cls-2", subject: "Grade 6 Homeroom & Sindhi", day: "Mon", start_time: "08:30" },
+  { id: "tt-3", teacher_id: "tch-10", class_id: "cls-1", subject: "Foundational Reading & Ethics", day: "Mon", start_time: "09:30" },
+  { id: "tt-4", teacher_id: "tch-2", class_id: "cls-5", subject: "Physics Mechanics (BISE)", day: "Mon", start_time: "10:30" },
+  { id: "tt-5", teacher_id: "tch-12", class_id: "cls-7", subject: "Higher Calculus & Vectors", day: "Mon", start_time: "11:30" },
+  // Tuesday
+  { id: "tt-6", teacher_id: "tch-6", class_id: "cls-3", subject: "Grade 7 Homeroom & General Science", day: "Tue", start_time: "08:00" },
+  { id: "tt-7", teacher_id: "tch-11", class_id: "cls-4", subject: "Grade 8 Homeroom & Algebra", day: "Tue", start_time: "08:30" },
+  { id: "tt-8", teacher_id: "tch-4", class_id: "cls-6", subject: "Computer Science & Coding Lab", day: "Tue", start_time: "09:30" },
+  { id: "tt-9", teacher_id: "tch-7", class_id: "cls-8", subject: "Pre-Medical Biology Lab", day: "Tue", start_time: "10:30" },
+  { id: "tt-10", teacher_id: "tch-3", class_id: "cls-5", subject: "English Grammar & Composition", day: "Tue", start_time: "12:00" },
+  // Wednesday
+  { id: "tt-11", teacher_id: "tch-1", class_id: "cls-1", subject: "Primary Arithmetic & Problem Solving", day: "Wed", start_time: "08:30" },
+  { id: "tt-12", teacher_id: "tch-5", class_id: "cls-6", subject: "Chemistry & Titration Lab", day: "Wed", start_time: "09:30" },
+  { id: "tt-13", teacher_id: "tch-7", class_id: "cls-5", subject: "Cell Biology & Practicals", day: "Wed", start_time: "10:30" },
+  { id: "tt-14", teacher_id: "tch-3", class_id: "cls-4", subject: "English Literature & Essay Lab", day: "Wed", start_time: "11:30" },
+  { id: "tt-15", teacher_id: "tch-10", class_id: "cls-2", subject: "General Arts & Creative Writing", day: "Wed", start_time: "12:30" },
+  // Thursday
+  { id: "tt-16", teacher_id: "tch-6", class_id: "cls-3", subject: "Pakistan Studies & Civics", day: "Thu", start_time: "08:30" },
+  { id: "tt-17", teacher_id: "tch-2", class_id: "cls-7", subject: "Physics Optics & Practical Lab", day: "Thu", start_time: "09:30" },
+  { id: "tt-18", teacher_id: "tch-12", class_id: "cls-5", subject: "Matric Trigonometry & Geometry", day: "Thu", start_time: "10:30" },
+  { id: "tt-19", teacher_id: "tch-11", class_id: "cls-4", subject: "Middle Social Studies & Map Skills", day: "Thu", start_time: "11:30" },
+  { id: "tt-20", teacher_id: "tch-9", class_id: "cls-3", subject: "Physical Training & Athletics", day: "Thu", start_time: "12:30" },
+  // Friday
+  { id: "tt-21", teacher_id: "tch-8", class_id: "cls-1", subject: "Sindhi & Islamiat Morning Circle", day: "Fri", start_time: "08:00" },
+  { id: "tt-22", teacher_id: "tch-5", class_id: "cls-8", subject: "Organic Chemistry (Inter)", day: "Fri", start_time: "09:00" },
+  { id: "tt-23", teacher_id: "tch-4", class_id: "cls-4", subject: "Python & IT Lab Practical", day: "Fri", start_time: "10:00" },
+  { id: "tt-24", teacher_id: "tch-12", class_id: "cls-6", subject: "BISE Mathematics Mock Review", day: "Fri", start_time: "11:00" },
+  { id: "tt-25", teacher_id: "tch-1", class_id: "cls-1", subject: "Weekly Homeroom Assessment", day: "Fri", start_time: "12:00" },
+  // Saturday
+  { id: "tt-26", teacher_id: "tch-10", class_id: "cls-1", subject: "Primary Storytelling & Art Workshop", day: "Sat", start_time: "08:30" },
+  { id: "tt-27", teacher_id: "tch-4", class_id: "cls-6", subject: "Computer Science Practical Revision", day: "Sat", start_time: "09:30" },
+  { id: "tt-28", teacher_id: "tch-9", class_id: "cls-2", subject: "Inter-House Sports & PT Drill", day: "Sat", start_time: "10:30" },
+  { id: "tt-29", teacher_id: "tch-11", class_id: "cls-4", subject: "Grade 8 Weekly Quiz & Mentoring", day: "Sat", start_time: "11:30" },
+  { id: "tt-30", teacher_id: "tch-2", class_id: "cls-5", subject: "BISE Physics Practical Coaching", day: "Sat", start_time: "12:15" },
 ];
 
 export const SAMPLE_EXAM_SCHEDULE = [
@@ -496,7 +515,7 @@ export const SAMPLE_ANNOUNCEMENTS = [
   {
     id: "ann-2",
     title: "Parent-Teacher Meeting (PTM) This Friday",
-    body: "Individual 15-minute progress reviews run 2:00 PM – 4:30 PM via Zoom and on campus.",
+    body: "Individual 15-minute progress reviews run 2:00 PM – 4:30 PM on campus in homeroom classrooms.",
     audience: "parents",
     class_id: null,
     author_id: "demo-admin",
@@ -630,6 +649,9 @@ export const SAMPLE_STAFF_ATTENDANCE = [
   { id: "sa-7", teacher_id: "tch-7", date: "2026-12-14", status: "leave" },
   { id: "sa-8", teacher_id: "tch-8", date: "2026-12-14", status: "present" },
   { id: "sa-9", teacher_id: "tch-9", date: "2026-12-14", status: "present" },
+  { id: "sa-10", teacher_id: "tch-10", date: "2026-12-14", status: "present" },
+  { id: "sa-11", teacher_id: "tch-11", date: "2026-12-14", status: "present" },
+  { id: "sa-12", teacher_id: "tch-12", date: "2026-12-14", status: "present" },
 ];
 
 export const SAMPLE_STAFF_PAYROLL = [
@@ -642,6 +664,9 @@ export const SAMPLE_STAFF_PAYROLL = [
   { id: "payr-7", teacher_id: "tch-7", month: "December 2026", base_salary: 61000, allowances: 7000, deductions: 1500, status: "pending", paid_at: null },
   { id: "payr-8", teacher_id: "tch-8", month: "December 2026", base_salary: 54000, allowances: 5000, deductions: 1000, status: "paid", paid_at: "2026-12-05T10:00:00.000Z" },
   { id: "payr-9", teacher_id: "tch-9", month: "December 2026", base_salary: 48000, allowances: 4000, deductions: 800, status: "pending", paid_at: null },
+  { id: "payr-10", teacher_id: "tch-10", month: "December 2026", base_salary: 50000, allowances: 4500, deductions: 1000, status: "paid", paid_at: "2026-12-05T10:00:00.000Z" },
+  { id: "payr-11", teacher_id: "tch-11", month: "December 2026", base_salary: 56000, allowances: 5500, deductions: 1200, status: "paid", paid_at: "2026-12-05T10:00:00.000Z" },
+  { id: "payr-12", teacher_id: "tch-12", month: "December 2026", base_salary: 68000, allowances: 8500, deductions: 2000, status: "paid", paid_at: "2026-12-05T10:00:00.000Z" },
 ];
 
 export const SAMPLE_SUBMISSIONS = [
@@ -667,7 +692,10 @@ export const SAMPLE_SUBMISSIONS = [
 
 export const SAMPLE_PROFILES = [
   { id: "demo-admin", full_name: "Demo Principal", role: "admin" },
-  { id: "demo-teacher", full_name: "Sarah Ahmed", role: "teacher" },
+  { id: "demo-teacher", full_name: "Sarah Ahmed (Overall Wing)", role: "teacher" },
+  { id: "demo-teacher-2", full_name: "Usman Tariq (Physics Specialist)", role: "teacher" },
+  { id: "demo-teacher-3", full_name: "Hamza Raza (IT Specialist)", role: "teacher" },
+  { id: "demo-teacher-4", full_name: "Farhan Shaikh (Math Specialist)", role: "teacher" },
   { id: "demo-student", full_name: "Amina Khan", role: "student" },
   { id: "demo-parent", full_name: "Demo Parent", role: "parent" },
 ];
@@ -675,25 +703,25 @@ export const SAMPLE_PROFILES = [
 export const DEFAULT_ROLE_GRANTS: Record<"admin" | "teacher" | "student" | "parent", Record<string, boolean>> = {
   admin: {
     "users.view": true, "users.add": true, "users.remove": true,
-    "classes.view": true, "classes.edit": true, "classes.zoom": true,
+    "classes.view": true, "classes.edit": true, "classes.timetable": true,
     "students.view": true, "students.enroll": true, "students.fees": true,
     "academics.attendance": true, "academics.assignments": true, "academics.results": true,
   },
   teacher: {
     "users.view": true, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": true,
     "students.view": true, "students.enroll": false, "students.fees": false,
     "academics.attendance": true, "academics.assignments": true, "academics.results": true,
   },
   student: {
     "users.view": false, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": false,
     "students.view": false, "students.enroll": false, "students.fees": false,
     "academics.attendance": false, "academics.assignments": false, "academics.results": true,
   },
   parent: {
     "users.view": false, "users.add": false, "users.remove": false,
-    "classes.view": true, "classes.edit": false, "classes.zoom": false,
+    "classes.view": true, "classes.edit": false, "classes.timetable": false,
     "students.view": false, "students.enroll": false, "students.fees": false,
     "academics.attendance": false, "academics.assignments": false, "academics.results": true,
   },
@@ -702,7 +730,7 @@ export const DEFAULT_ROLE_GRANTS: Record<"admin" | "teacher" | "student" | "pare
 export const SAMPLE_AUDIT_LOGS = [
   { id: "log-1", actor: "Principal", detail: "Enabled 'Mark daily attendance' for Teacher", created_at: "2026-11-30T09:40:00.000Z" },
   { id: "log-2", actor: "Principal", detail: "Restricted 'Record fee payments' to Admin only", created_at: "2026-11-30T09:15:00.000Z" },
-  { id: "log-3", actor: "Principal", detail: "Granted 'Manage Zoom links' to Admin / Principal", created_at: "2026-11-29T16:20:00.000Z" },
+  { id: "log-3", actor: "Principal", detail: "Enabled 'Manage timetables & schedules' for Teacher", created_at: "2026-11-29T16:20:00.000Z" },
   { id: "log-4", actor: "Principal", detail: "Enabled 'View & publish grades' for Student & Parent", created_at: "2026-11-28T11:05:00.000Z" },
   { id: "log-5", actor: "System", detail: "Initialized campus RLS role baseline policies", created_at: "2026-11-25T08:30:00.000Z" },
 ];
@@ -731,11 +759,22 @@ export function getSamplePortalBundle() {
       classes: { name: classMap.get(a.class_id)?.name ?? "Class" },
     })),
     results: SAMPLE_RESULTS,
-    timetable: SAMPLE_TIMETABLE.map((t) => ({
-      ...t,
-      classes: { name: classMap.get(t.class_id)?.name ?? "Class" },
-      teachers: t.teacher_id ? { full_name: teacherMap.get(t.teacher_id)?.full_name ?? "Faculty" } : null,
-    })),
+    timetable: SAMPLE_TIMETABLE.map((t) => {
+      const tch = t.teacher_id ? teacherMap.get(t.teacher_id) : undefined;
+      return {
+        ...t,
+        classes: { name: classMap.get(t.class_id)?.name ?? "Class" },
+        teachers: tch
+          ? {
+              full_name: tch.full_name,
+              department: tch.department,
+              designation: tch.designation,
+              teacher_type: tch.teacher_type,
+              specialization: tch.specialization,
+            }
+          : null,
+      };
+    }),
     announcements: SAMPLE_ANNOUNCEMENTS.map((a) => ({
       ...a,
       classes: a.class_id ? { name: classMap.get(a.class_id)?.name ?? "Class" } : null,

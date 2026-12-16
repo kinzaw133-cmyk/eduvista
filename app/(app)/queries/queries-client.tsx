@@ -181,7 +181,7 @@ export function QueriesClient({
           <p className="text-xs text-slate-500">
             {isStaff
               ? "Respond to student, parent, and faculty questions in real time."
-              : "Ask questions about fees, Zoom links, attendance, or assignments."}
+              : "Ask questions about fees, timetables, attendance, or assignments."}
           </p>
         </div>
 

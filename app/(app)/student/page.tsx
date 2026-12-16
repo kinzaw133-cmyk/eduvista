@@ -15,7 +15,6 @@ import {
   PrinterIcon,
   SparklesIcon,
   UploadIcon,
-  VideoIcon,
   WalletIcon,
 } from "@/components/icons";
 import { PrintButton } from "@/components/print-button";
@@ -48,7 +47,7 @@ export default async function StudentPortalPage() {
   if (p.studentId) {
     const { data } = await s
       .from("students")
-      .select("*, classes(name,zoom_link)")
+      .select("*, classes(name)")
       .eq("id", p.studentId)
       .maybeSingle();
     linked = data;
@@ -57,7 +56,7 @@ export default async function StudentPortalPage() {
   if (!linked) {
     const { data } = await s
       .from("students")
-      .select("*, classes(name,zoom_link)")
+      .select("*, classes(name)")
       .or(`profile_id.eq.${p.id},parent_profile_id.eq.${p.id}`)
       .limit(1)
       .maybeSingle();
@@ -72,7 +71,7 @@ export default async function StudentPortalPage() {
   const me = linked ?? {
     ...sampleStudent,
     full_name: p.role === "student" && p.full_name ? p.full_name : sampleStudent.full_name,
-    classes: { name: sampleClass?.name ?? "Grade 5", zoom_link: sampleClass?.zoom_link ?? null },
+    classes: { name: sampleClass?.name ?? "Grade 5" },
   };
 
   let att: any[] = [];
@@ -279,20 +278,11 @@ export default async function StudentPortalPage() {
         </div>
 
         <div className="bento-card flex flex-col justify-between">
-          <p className="text-xs font-medium text-slate-400">Online Class & BISE / GPA</p>
+          <p className="text-xs font-medium text-slate-400">Classroom &amp; BISE / GPA</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            {me.classes?.zoom_link ? (
-              <a
-                href={me.classes.zoom_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-lime print:hidden"
-              >
-                <VideoIcon className="h-4 w-4" /> Join Zoom
-              </a>
-            ) : (
-              <p className="text-sm text-slate-400">No Zoom link set</p>
-            )}
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-navy">
+              {me.classes?.name ?? "Grade 5"}
+            </span>
             <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-brand">
               Grade: {res.length ? overallGrade : "—"}
             </span>

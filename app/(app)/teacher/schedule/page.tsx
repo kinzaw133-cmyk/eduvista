@@ -2,15 +2,20 @@ import { requireRole } from "@/lib/auth";
 import { getSamplePortalBundle } from "@/lib/sample-data";
 import { TeacherScheduleClient } from "./schedule-client";
 
-export default async function TeacherSchedulePage() {
+export default async function TeacherSchedulePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ teacher?: string }>;
+}) {
   const { s, p } = await requireRole("teacher", "admin");
+  const resolvedSearch = searchParams ? await searchParams : undefined;
 
   const [ttRes, tchRes, myTchRes] = await Promise.all([
     s
       .from("timetable")
-      .select("id, teacher_id, class_id, subject, day, start_time, classes(name, zoom_link), teachers(full_name, department)")
+      .select("id, teacher_id, class_id, subject, day, start_time, classes(name), teachers(*)")
       .order("start_time"),
-    s.from("teachers").select("id, full_name, department").order("full_name"),
+    s.from("teachers").select("*").order("full_name"),
     s.from("teachers").select("id").eq("profile_id", p.id).maybeSingle(),
   ]);
 
@@ -29,11 +34,20 @@ export default async function TeacherSchedulePage() {
     teachers: Array.isArray(slot.teachers) ? slot.teachers[0] ?? null : slot.teachers ?? null,
   }));
 
+  const requestedTeacher = resolvedSearch?.teacher?.trim();
+  const initialTeacher =
+    requestedTeacher && teachers.some((t: any) => t.id === requestedTeacher)
+      ? requestedTeacher
+      : p.role === "teacher"
+        ? myTchRes.data?.id
+        : undefined;
+
   return (
     <TeacherScheduleClient
       slots={slots}
-      teachers={teachers}
-      defaultTeacherId={p.role === "teacher" ? myTchRes.data?.id : undefined}
+      teachers={teachers as any[]}
+      defaultTeacherId={initialTeacher}
+      defaultDay={requestedTeacher ? "all" : undefined}
     />
   );
 }

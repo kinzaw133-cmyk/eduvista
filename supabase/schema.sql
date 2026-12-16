@@ -22,9 +22,6 @@ create table if not exists public.classes (
   level text default 'Primary',
   bise_board text,
   bise_group text,
-  zoom_link text check (
-    zoom_link is null or zoom_link = '' or zoom_link ~ '^https://'
-  ),
   created_at timestamptz not null default now()
 );
 
@@ -40,6 +37,9 @@ create table if not exists public.teachers (
   full_name text not null,
   department text,
   designation text,
+  teacher_type text not null default 'overall'
+    check (teacher_type in ('overall', 'specialized')),
+  specialization text,
   cnic text,
   phone text,
   base_salary numeric(10, 2) not null default 50000 check (base_salary >= 0),
@@ -253,6 +253,8 @@ create table if not exists public.permission_audit_logs (
 
 -- Upgrade columns safely if tables existed from an earlier run
 alter table public.classes
+  drop column if exists zoom_link;
+alter table public.classes
   add column if not exists level text default 'Primary';
 alter table public.classes
   add column if not exists bise_board text;
@@ -260,6 +262,10 @@ alter table public.classes
   add column if not exists bise_group text;
 alter table public.teachers
   add column if not exists designation text;
+alter table public.teachers
+  add column if not exists teacher_type text not null default 'overall';
+alter table public.teachers
+  add column if not exists specialization text;
 alter table public.teachers
   add column if not exists cnic text;
 alter table public.teachers
